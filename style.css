@@ -201,3 +201,59 @@ body[data-tema="ano-novo"] {
 .acao-inicio svg { width: 24px; height: 24px; }
 .acao-inicio.compartilhar { background: #128c4a; border-color: #128c4a; color: #fff; }
 .nota-offline { color: var(--suave); text-align: center; margin-top: 12px; font-size: .92rem; }
+
+/* Visual reforçado: cards, categorias, animações e títulos */
+.marca h1, .topo h1, .pergunta, .passar-nome, .resposta, .numero, .letra {
+  font-family: ui-rounded, "SF Pro Rounded", "Arial Rounded MT Bold", system-ui, sans-serif;
+  font-weight: 900;
+}
+.marca h1 { text-shadow: 0 3px 0 rgba(0,0,0,.25); }
+.jogo {
+  position: relative; overflow: hidden;
+  background: linear-gradient(135deg, var(--cor), color-mix(in srgb, var(--cor) 62%, #000));
+  box-shadow: 0 10px 24px rgba(0,0,0,.32), inset 0 1px 0 rgba(255,255,255,.25);
+  animation: subir .45s ease-out both;
+}
+.jogo:nth-child(2) { animation-delay: .06s; }
+.jogo:nth-child(3) { animation-delay: .12s; }
+.jogo:nth-child(4) { animation-delay: .18s; }
+@keyframes subir { from { opacity: 0; transform: translateY(16px); } }
+.jogo::after {
+  content: ""; position: absolute; right: -34px; top: -34px;
+  width: 120px; height: 120px; border-radius: 50%;
+  background: rgba(255,255,255,.13);
+}
+.jogo-icone { width: 68px; height: 68px; border-radius: 20px; background: rgba(255,255,255,.22); z-index: 1; }
+.jogo-icone svg { width: 40px; height: 40px; }
+.jogo-texto { flex: 1; z-index: 1; }
+.jogo strong { font-size: 1.55rem; }
+.jogo-seta { font-size: 2.2rem; font-weight: 900; opacity: .85; z-index: 1; }
+@media (hover: hover) { .jogo:hover { transform: translateY(-2px); } }
+
+.categoria {
+  border-top: 5px solid var(--cor);
+  box-shadow: 0 6px 16px rgba(0,0,0,.22);
+  animation: subir .4s ease-out both;
+}
+.categoria-icone {
+  display: grid; place-items: center; width: 56px; height: 56px;
+  border-radius: 16px; background: color-mix(in srgb, var(--cor) 24%, transparent);
+}
+.categoria-icone svg { width: 34px; height: 34px; color: var(--cor); }
+@media (hover: hover) { .categoria:hover { transform: translateY(-2px); } }
+
+.letra.girando { box-shadow: 0 0 0 6px rgba(255,255,255,.18); }
+.letra.final {
+  box-shadow: 0 0 42px rgba(255,210,80,.85), 0 14px 30px rgba(0,0,0,.3);
+  animation: parar .5s ease-out, brilho 1.2s ease-in-out .5s 2 alternate;
+}
+@keyframes brilho { from { box-shadow: 0 0 22px rgba(255,210,80,.55); } to { box-shadow: 0 0 54px rgba(255,210,80,.95); } }
+.resposta { animation: surgir .45s cubic-bezier(.2,1.6,.4,1); text-shadow: 0 4px 0 rgba(0,0,0,.22); }
+.passar-nome { text-shadow: 0 4px 0 rgba(0,0,0,.22); }
+
+.confete { position: fixed; inset: 0; overflow: hidden; pointer-events: none; z-index: 50; }
+.confete span {
+  position: absolute; top: -20px; width: 10px; height: 16px; border-radius: 3px;
+  animation: cair linear forwards;
+}
+@keyframes cair { to { transform: translateY(110vh) rotate(720deg); opacity: .9; } }

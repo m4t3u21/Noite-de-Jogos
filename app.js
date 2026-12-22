@@ -182,7 +182,7 @@
         ${jogos.map(([id, nome, desc, ic]) => `
           <button class="jogo ${id}" data-jogo="${id}">
             <span class="jogo-icone">${icone(ic)}</span>
-            <span><strong>${nome}</strong><small>${desc}</small></span>
+            <span class="jogo-texto"><strong>${nome}</strong><small>${desc}</small></span><span class="jogo-seta" aria-hidden="true">›</span>
           </button>`).join('')}
       </div>
       <div class="acoes-inicio">
@@ -206,7 +206,7 @@
       <div class="grade">
         ${lista.map(c => `
           <button class="categoria${c.personalizada ? ' especial' : ''}" data-id="${c.id}">
-            ${icone(c.icone)}<span>${c.nome}</span>
+            <span class="categoria-icone">${icone(c.icone)}</span><span>${c.nome}</span>
             ${c.personalizada ? '<small>Com os nomes de vocês</small>' : ''}
           </button>`).join('')}
       </div>`);
@@ -435,7 +435,7 @@
       ${topo('Quem é mais pica?', 'Escolha uma categoria. Depois da letra, cada um fala um nome e vocês decidem juntos qual é o mais pica.')}
       <div class="grade">
         ${CATEGORIAS_PICA.map(([id, nome, ic]) => `
-          <button class="categoria" data-pica="${id}">${icone(ic)}<span>${nome}</span></button>`).join('')}
+          <button class="categoria" data-pica="${id}"><span class="categoria-icone">${icone(ic)}</span><span>${nome}</span></button>`).join('')}
       </div>`);
     el.querySelector('[data-voltar]').onclick = () => voltar('inicio');
     el.querySelectorAll('[data-pica]').forEach(b => b.onclick = () => {
@@ -498,7 +498,7 @@
       ${topo('Quem é o impostor?', 'Escolha a categoria da palavra secreta.')}
       <div class="grade">
         ${DADOS.quemSouEu.map(c => `
-          <button class="categoria" data-impostor-cat="${c.id}">${icone(c.icone)}<span>${c.nome}</span></button>`).join('')}
+          <button class="categoria" data-impostor-cat="${c.id}"><span class="categoria-icone">${icone(c.icone)}</span><span>${c.nome}</span></button>`).join('')}
       </div>`);
     el.querySelector('[data-voltar]').onclick = () => voltar('inicio');
     el.querySelectorAll('[data-impostor-cat]').forEach(b => b.onclick = () => {
@@ -595,6 +595,26 @@
     };
   }
 
+
+  function soltarConfete() {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const caixa = document.createElement('div');
+    caixa.className = 'confete';
+    caixa.setAttribute('aria-hidden', 'true');
+    const cores = ['#ffd250', '#3b5bff', '#d94f30', '#12805f', '#b388ff', '#ffffff'];
+    for (let i = 0; i < 70; i++) {
+      const p = document.createElement('span');
+      p.style.left = `${Math.random() * 100}%`;
+      p.style.background = cores[i % cores.length];
+      p.style.animationDelay = `${Math.random() * .5}s`;
+      p.style.animationDuration = `${2 + Math.random() * 1.6}s`;
+      p.style.transform = `rotate(${Math.random() * 360}deg)`;
+      caixa.appendChild(p);
+    }
+    document.body.appendChild(caixa);
+    setTimeout(() => caixa.remove(), 4200);
+  }
+
   function telaDiscussaoImpostor() {
     if (!impostorRodada) { atual = { tela: 'impostor', nivel: 0 }; guardar('replaceState', atual); mostrar(); return; }
     const { categoria, jogadores, impostor, palavra, comeca } = impostorRodada;
@@ -627,6 +647,7 @@
       revelar.hidden = true;
       nova.hidden = false;
       nova.textContent = 'NOVA RODADA (MESMA CATEGORIA)';
+      soltarConfete();
       if (navigator.vibrate) navigator.vibrate([120, 80, 200]);
     };
     nova.onclick = () => iniciarImpostor(categoria, jogadores, true);
