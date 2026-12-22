@@ -26,6 +26,9 @@
   .tag{display:inline-block;background:#6d28a8;color:#fff;font-size:13px;font-weight:700;border-radius:999px;padding:4px 12px;margin-bottom:12px}
   .muted{color:#b9bce0;line-height:1.55}.center{text-align:center}
   .ok{color:#7dffb2;font-weight:700}.bad{color:#ffb3a7;font-weight:700}
+  table{width:100%;border-collapse:collapse;font-size:15px}
+  th,td{padding:10px 6px;border-bottom:1px solid #363a63;text-align:left;vertical-align:top}
+  th{color:#ffd250} td small{color:#b9bce0}
 </style>
 </head>
 <body>
@@ -66,7 +69,7 @@ const PERGUNTAS=[
 ];
 const app=document.getElementById('app');
 let peer=null,conn=null,meuNome='',parNome='',souHost=false;
-let perguntas=[],rodada=0,minhaResp=null,minhaAposta=null,respPar=null,placar=[0,0],fase='inicio';
+let perguntas=[],rodada=0,minhaResp=null,minhaAposta=null,respPar=null,placar=[0,0],fase='inicio',historico=[];
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function tela(html){app.innerHTML=html}
 function inicio(msg=''){
@@ -110,7 +113,7 @@ function ligar(){
   conn.on('close',()=>inicio('A conexão caiu. Criem uma nova sala para jogar de novo.'));
 }
 function sortear(){const idx=PERGUNTAS.map((_,i)=>i).sort(()=>Math.random()-.5).slice(0,10);return idx}
-function comecar(){placar=[0,0];rodada=0;rodadaAtual();}
+function comecar(){placar=[0,0];rodada=0;historico=[];rodadaAtual();}
 function placarHtml(){return `<div class="score"><div>${esc(meuNome)}<b>${placar[0]}</b></div><div>${esc(parNome)}<b>${placar[1]}</b></div></div>`}
 function rodadaAtual(){
   minhaResp=null;minhaAposta=null;respPar=null;
@@ -155,6 +158,7 @@ function talvezRevelar(){
     const meuVoto=minhaResp===0?meuNome:parNome;
     const votoPar=respPar.resp===0?parNome:meuNome;
     const concordou=meuVoto===votoPar;
+    historico[rodada]={tipo:'quem',pergunta:item.quem,eu:meuVoto,par:votoPar,concordou};
     if(concordou){placar[0]++;placar[1]++;}
     const ultimaQ=rodada===9;
     tela(`<h1>Quiz de Casal</h1><p class="sub">Rodada ${rodada+1} de 10</p>${placarHtml()}
@@ -167,6 +171,7 @@ function talvezRevelar(){
   }
   const q=item.q,ops=item.ops;
   const euAcertei=minhaAposta===respPar.resp, parAcertou=respPar.aposta===minhaResp;
+  historico[rodada]={tipo:'adivinhe',pergunta:q,minhaEscolha:ops[minhaResp],meuPalpite:ops[minhaAposta],escolhaPar:ops[respPar.resp],palpitePar:ops[respPar.aposta],euAcertei,parAcertou};
   if(euAcertei)placar[0]++; if(parAcertou)placar[1]++;
   const ultima=rodada===9;
   tela(`<h1>Quiz de Casal</h1><p class="sub">Rodada ${rodada+1} de 10</p>${placarHtml()}
@@ -190,12 +195,30 @@ function resultado(){
   <p class="sub">${empatou?'Vocês se conhecem na mesma medida.':venceu?'Você conhece '+esc(parNome)+' melhor do que o contrário.':esc(parNome)+' te conhece melhor. Revanche?'}</p>
   ${placarHtml()}
   <div class="card" style="margin-top:16px">${souHost?'<button onclick="revanche()">Jogar de novo</button>':'<p class="muted center">Esperando o par pedir revanche…</p>'}
-  <button class="sec" onclick="location.reload()">Sair</button></div>`);
+  <button class="sec" onclick="verRespostas()">Ver respostas</button>
+  <button class="sec" onclick="location.reload()">Sair</button></div>
+  <div id="respostas"></div>`);
 }
 // convidado recebe rodada 10 = resultado
 const _rodadaAtual=rodadaAtual;
 rodadaAtual=function(){if(rodada>=10){resultado();return}_rodadaAtual();};
-function revanche(){perguntas=sortear();conn.send({t:'revanche',perguntas});placar=[0,0];rodada=0;_rodadaAtual();}
+function verRespostas(){
+  const el=document.getElementById('respostas');
+  if(el.innerHTML){el.innerHTML='';return}
+  const linhas=historico.map((h,i)=>{
+    if(!h)return '';
+    if(h.tipo==='quem')return `<tr><td><b>${i+1}. ${esc(h.pergunta)}</b></td>
+      <td>${esc(meuNome)} votou: <b>${esc(h.eu)}</b></td>
+      <td>${esc(parNome)} votou: <b>${esc(h.par)}</b><br><small class="${h.concordou?'ok':'bad'}">${h.concordou?'✓ concordaram':'✗ discordaram'}</small></td></tr>`;
+    return `<tr><td><b>${i+1}. ${esc(h.pergunta)}</b></td>
+      <td>${esc(meuNome)} escolheu: <b>${esc(h.minhaEscolha)}</b><br><small>Achou que ${esc(parNome)} escolheria: ${esc(h.meuPalpite)} <span class="${h.euAcertei?'ok':'bad'}">${h.euAcertei?'✓ acertou':'✗ errou'}</span></small></td>
+      <td>${esc(parNome)} escolheu: <b>${esc(h.escolhaPar)}</b><br><small>Achou que ${esc(meuNome)} escolheria: ${esc(h.palpitePar)} <span class="${h.parAcertou?'ok':'bad'}">${h.parAcertou?'✓ acertou':'✗ errou'}</span></small></td></tr>`;
+  }).join('');
+  el.innerHTML=`<div class="card"><div class="q">Respostas da partida</div>
+  <table><tr><th>Rodada</th><th>${esc(meuNome)}</th><th>${esc(parNome)}</th></tr>${linhas}</table></div>`;
+  el.scrollIntoView({behavior:'smooth'});
+}
+function revanche(){historico=[];perguntas=sortear();conn.send({t:'revanche',perguntas});placar=[0,0];rodada=0;_rodadaAtual();}
 inicio();
 </script>
 </body>
