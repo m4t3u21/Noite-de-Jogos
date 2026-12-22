@@ -12,6 +12,9 @@ HTML, CSS e JavaScript puros: sem cadastro, sem servidor, sem serviços externos
 | `dados.js` | Listas de palavras |
 | `sorteio.js` | Regras de sorteio |
 | `app.js` | Telas, contagem e nomes |
+| `manifest.webmanifest` | Nome e ícone para adicionar à tela inicial |
+| `sw.js` | Modo offline |
+| `icon.svg` | Ícone do site |
 | `.nojekyll` | Arquivo oculto para o GitHub Pages (opcional) |
 
 ## Testar no computador
@@ -43,7 +46,7 @@ O link terá este formato: `https://SEU-USUARIO.github.io/noite-de-jogos/`
 
 Envie no WhatsApp. Quem receber abre direto no navegador, sem instalar nada nem criar conta.
 No celular, dá para usar "Adicionar à tela inicial" no menu do navegador para criar um atalho.
-O site precisa de internet para abrir.
+Na primeira abertura precisa de internet. Depois disso, o site fica guardado no aparelho e funciona offline. Na tela inicial há botão para compartilhar no WhatsApp e, quando o navegador oferece, para adicionar à tela inicial como aplicativo.
 
 **Alternativa sem GitHub:** em https://app.netlify.com/drop você arrasta a pasta e recebe um link. Crie a conta gratuita para o site não expirar.
 

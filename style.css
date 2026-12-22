@@ -189,3 +189,15 @@ body[data-tema="ano-novo"] {
 .passar-titulo { font-size: 1.25rem; font-weight: 700; opacity: .92; }
 .passar-nome { font-size: clamp(2.4rem, 11vw, 4.2rem); font-weight: 900; line-height: 1.08; margin: 10px 0; text-wrap: balance; }
 .passar-aviso { font-size: 1.05rem; opacity: .92; }
+
+/* Compartilhar / instalar na tela inicial */
+.acoes-inicio { display: grid; gap: 10px; margin-top: 18px; }
+.acao-inicio {
+  display: flex; align-items: center; justify-content: center; gap: 10px;
+  min-height: 56px; padding: 12px 18px; border-radius: 16px;
+  background: var(--cartao); border: 1px solid var(--linha);
+  color: var(--tinta); font-weight: 800; font-size: 1.02rem;
+}
+.acao-inicio svg { width: 24px; height: 24px; }
+.acao-inicio.compartilhar { background: #128c4a; border-color: #128c4a; color: #fff; }
+.nota-offline { color: var(--suave); text-align: center; margin-top: 12px; font-size: .92rem; }

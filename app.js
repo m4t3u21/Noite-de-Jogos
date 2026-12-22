@@ -75,6 +75,8 @@
     tv: '<rect x="3" y="7" width="18" height="13" rx="2"/><path d="m8 3 4 4 4-4"/>',
     relogio: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/>',
     olho: '<path d="M2.5 12S6 5 12 5s9.5 7 9.5 7-3.5 7-9.5 7-9.5-7-9.5-7z"/><circle cx="12" cy="12" r="3"/>',
+    compartilhar: '<path d="M12 3v12M7 8l5-5 5 5"/><path d="M5 14v6a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-6"/>',
+    baixar: '<path d="M12 3v12M7 10l5 5 5-5"/><path d="M4 21h16"/>',
     mais: '<path d="M12 5v14M5 12h14"/>',
     voltar: '<path d="m14 5-7 7 7 7"/>',
     fechar: '<path d="M6 6l12 12M18 6 6 18"/>'
@@ -136,6 +138,33 @@
     </header>`;
 
   /* ---------- Telas ---------- */
+  /* ---------- Compartilhar, instalar e modo offline ---------- */
+  const LINK_SITE = 'https://m4t3u21.github.io/Noite-de-Jogos/';
+  let conviteInstalacao = null;
+  window.addEventListener('beforeinstallprompt', e => {
+    e.preventDefault();
+    conviteInstalacao = e;
+    if (atual.tela === 'inicio') mostrar();
+  });
+  async function compartilhar() {
+    const texto = 'Bora jogar? Noite de Jogos: Quem sou eu?, Quem é mais pica?, Mímica e Quem é o impostor?';
+    if (navigator.share) {
+      try { await navigator.share({ title: 'Noite de Jogos', text: texto, url: LINK_SITE }); return; }
+      catch { /* cancelou ou não deu: cai para o WhatsApp */ }
+    }
+    window.open(`https://wa.me/?text=${encodeURIComponent(`${texto} ${LINK_SITE}`)}`, '_blank');
+  }
+  async function instalar() {
+    if (!conviteInstalacao) return;
+    conviteInstalacao.prompt();
+    await conviteInstalacao.userChoice;
+    conviteInstalacao = null;
+    mostrar();
+  }
+  if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+    window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+  }
+
   function telaInicio() {
     const jogos = [
       ['quem', 'Quem sou eu?', 'Os amigos dão dicas e você descobre.', 'interrogacao'],
@@ -155,8 +184,16 @@
             <span class="jogo-icone">${icone(ic)}</span>
             <span><strong>${nome}</strong><small>${desc}</small></span>
           </button>`).join('')}
-      </div>`);
+      </div>
+      <div class="acoes-inicio">
+        <button class="acao-inicio compartilhar">${icone('compartilhar')}<span>Compartilhar no WhatsApp</span></button>
+        ${conviteInstalacao ? `<button class="acao-inicio instalar">${icone('baixar')}<span>Adicionar à tela inicial</span></button>` : ''}
+      </div>
+      <p class="nota-offline">Depois da primeira abertura, funciona sem internet.</p>`);
     el.querySelectorAll('[data-jogo]').forEach(b => b.onclick = () => ir(b.dataset.jogo));
+    el.querySelector('.compartilhar').onclick = compartilhar;
+    const botaoInstalar = el.querySelector('.instalar');
+    if (botaoInstalar) botaoInstalar.onclick = instalar;
   }
 
   function telaCategorias(jogo) {
