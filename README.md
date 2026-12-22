@@ -1,4 +1,4 @@
-<p align="center"><img src="assets/banner.svg" alt="Noite de Jogos" width="100%"></p>
+<p align="center"><img src="assets/banner-v2.svg" alt="Noite de Jogos" width="100%"></p>
 
 <p align="center">
   <a href="https://m4t3u21.github.io/Noite-de-Jogos/"><strong>▶ Jogar agora</strong></a> ·
