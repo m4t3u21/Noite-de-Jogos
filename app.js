@@ -142,7 +142,7 @@
     el.querySelectorAll('[data-id]').forEach(b => b.onclick = () => {
       const c = lista.find(x => x.id === b.dataset.id);
       if (c.personalizada) ir('sala');
-      else iniciarRodada(jogo, c.nome, sortear(`${jogo}.${c.id}`, c.opcoes));
+      else iniciarRodada(jogo, c, sortear(`${jogo}.${c.id}`, c.opcoes));
     });
   }
 
@@ -162,7 +162,7 @@
 
     const el = tela(`palco ${jogo}`, `
       <button class="redondo fechar" aria-label="Encerrar rodada">${icone('fechar')}</button>
-      <p class="etiqueta">${categoria}</p>
+      <p class="etiqueta">${categoria.nome}</p>
       <div class="centro" aria-live="assertive">
         <div class="numero"></div>
       </div>
@@ -199,6 +199,12 @@
       el.querySelector('.centro').replaceChildren(p);
       el.querySelector('.instrucao').textContent =
         jogo === 'mimica' ? 'Faça a mímica!' : 'Hora das dicas!';
+      const proxima = document.createElement('button');
+      proxima.className = 'principal proxima';
+      proxima.textContent = 'PRÓXIMA RODADA';
+      proxima.onclick = () => iniciarRodada(
+        jogo, categoria, sortear(`${jogo}.${categoria.id}`, categoria.opcoes), true);
+      el.appendChild(proxima);
       ajustar(p);
     }
   }
@@ -259,7 +265,7 @@
       nomes = lista;
       gravar('localStorage', CHAVE_NOMES, nomes);
       // A rodada ocupa o lugar do formulário: o X leva direto às categorias.
-      iniciarRodada('mimica', 'Alguém da sala', sortear('mimica.sala', nomes), true);
+      iniciarRodada('mimica', { id: 'sala', nome: 'Alguém da sala', opcoes: nomes }, sortear('mimica.sala', nomes), true);
     };
 
     // Dois toques para apagar, evitando perder a lista sem querer.

@@ -8,11 +8,10 @@ HTML, CSS e JavaScript puros: sem cadastro, sem servidor, sem serviços externos
 | Arquivo | Para que serve |
 |---|---|
 | `index.html` | Página principal |
-| `css/style.css` | Visual |
-| `js/dados.js` | Listas de palavras |
-| `js/sorteio.js` | Regras de sorteio |
-| `js/app.js` | Telas, contagem e nomes |
-| `testes/testar.py` | Testes automáticos (opcional) |
+| `style.css` | Visual |
+| `dados.js` | Listas de palavras |
+| `sorteio.js` | Regras de sorteio |
+| `app.js` | Telas, contagem e nomes |
 | `.nojekyll` | Arquivo oculto para o GitHub Pages (opcional) |
 
 ## Testar no computador
@@ -26,12 +25,6 @@ Roteiro rápido:
 4. Feche o navegador, abra de novo e veja se os nomes continuam lá.
 5. Edite um nome e use "Limpar nomes" (pede um segundo toque).
 
-Testes automáticos (precisa de Python):
-
-    pip install playwright
-    playwright install chromium
-    python testes/testar.py
-
 ## Publicar de graça no GitHub Pages
 
 É mais fácil fazer pelo computador.
@@ -39,7 +32,7 @@ Testes automáticos (precisa de Python):
 1. Crie uma conta gratuita em https://github.com (só quem publica precisa).
 2. Clique em **+** > **New repository**. Nome: `noite-de-jogos`. Marque **Public** e clique em **Create repository**.
 3. Na página do repositório, clique em **uploading an existing file**.
-4. Descompacte o .zip, abra a pasta e arraste **o conteúdo dela** (`index.html`, `css`, `js` etc.). O `index.html` precisa ficar na raiz, não dentro de outra pasta.
+4. Descompacte o .zip, abra a pasta e arraste **o conteúdo dela** (`index.html`, `style.css`, `dados.js`, `sorteio.js` e `app.js`). O `index.html` precisa ficar na raiz, não dentro de outra pasta.
 5. Clique em **Commit changes**.
 6. Vá em **Settings** > **Pages**. Em **Source**, escolha **Deploy from a branch**; em **Branch**, escolha `main` e `/ (root)`. Clique em **Save**.
 7. Espere alguns minutos e atualize a página: o link vai aparecer no topo.
@@ -60,4 +53,4 @@ O site precisa de internet para abrir.
 - Os nomes ficam no `localStorage` de cada navegador. Não vão para outros aparelhos nem para servidores. Aba anônima ou limpar os dados do navegador apaga a lista.
 - Nomes escritos exatamente iguais contam uma vez só. Use "João pai" e "João filho".
 - Com um único nome cadastrado, ele sempre será o sorteado.
-- Para trocar palavras, edite `js/dados.js`. Para publicar a mudança, envie o arquivo de novo ao GitHub.
+- Para trocar palavras, edite `dados.js`. Para publicar a mudança, envie o arquivo de novo ao GitHub.

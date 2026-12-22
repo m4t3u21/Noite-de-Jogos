@@ -112,6 +112,7 @@ button.jogo:active, .categoria:active, .principal:active:not(:disabled) { transf
   background: var(--cor); color: #fff; transition: transform .12s ease;
 }
 .palco .principal { background: #fff; color: var(--cor); }
+.palco .proxima { margin-top: 4px; }
 .so-leitor { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 
 /* Alguém da sala */
