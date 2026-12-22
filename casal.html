@@ -77,7 +77,7 @@ function inicio(msg=''){
   <button onclick="criar()">Criar sala e gerar código</button>
   <label style="margin-top:8px">Ou entre com o código do par</label><input id="codigo" maxlength="5" placeholder="Ex.: K7P2X" style="text-transform:uppercase">
   <button class="sec" onclick="entrar()">Entrar na sala</button></div>
-  <p class="muted center">São 10 perguntas misturadas: votar em quem dos dois combina mais e adivinhar a resposta do par. Quem somar mais pontos, vence.</p>`);
+  <p class="muted center">São 10 rodadas. Em cada rodada: primeiro você escolhe a SUA resposta, depois tenta adivinhar a resposta do seu par. Nas rodadas “Quem dos dois?”, cada um vota em um dos dois. Quem somar mais pontos, vence.</p>`);
 }
 function pegarNome(){meuNome=document.getElementById('nome').value.trim()||'Jogador';return meuNome}
 function novoCodigo(){const c='ABCDEFGHJKMNPQRSTUVWXYZ23456789';let s='';for(let i=0;i<5;i++)s+=c[Math.floor(Math.random()*c.length)];return s}
@@ -116,34 +116,34 @@ function rodadaAtual(){
   minhaResp=null;minhaAposta=null;respPar=null;
   const item=PERGUNTAS[perguntas[rodada]];
   if(item.quem){fase='quem';
-    tela(`<h1>Quiz de Casal</h1><p class="sub">Pergunta ${rodada+1} de 10</p>${placarHtml()}
+    tela(`<h1>Quiz de Casal</h1><p class="sub">Rodada ${rodada+1} de 10</p>${placarHtml()}
     <div class="card" style="margin-top:16px"><span class="tag">Quem dos dois?</span><div class="q">${esc(item.quem)}</div>
     <button class="opt" onclick="votarQuem(0)">Eu (${esc(meuNome)})</button>
     <button class="opt" onclick="votarQuem(1)">${esc(parNome)}</button></div>`);
     return;
   }
   fase='eu';
-  tela(`<h1>Quiz de Casal</h1><p class="sub">Pergunta ${rodada+1} de 10</p>${placarHtml()}
-  <div class="card" style="margin-top:16px"><span class="tag">Adivinhe o par</span><div class="q">${esc(item.q)}</div><p class="muted">Primeiro, responda sobre <b>você</b>:</p>
+  tela(`<h1>Quiz de Casal</h1><p class="sub">Rodada ${rodada+1} de 10</p>${placarHtml()}
+  <div class="card" style="margin-top:16px"><span class="tag">Adivinhe o par</span><div class="q">${esc(item.q)}</div><p class="muted"><b>Passo 1 de 2 — sua resposta.</b> O que <b>você</b> prefere de verdade?</p>
   ${item.ops.map((o,i)=>`<button class="opt" onclick="responderEu(${i})">${esc(o)}</button>`).join('')}</div>`);
 }
 function votarQuem(v){
   minhaResp=v;minhaAposta=v;fase='espera';
   conn.send({t:'resp',rodada,resp:v,aposta:v,quem:true});
-  tela(`<h1>Quiz de Casal</h1><p class="sub">Pergunta ${rodada+1} de 10</p>${placarHtml()}
+  tela(`<h1>Quiz de Casal</h1><p class="sub">Rodada ${rodada+1} de 10</p>${placarHtml()}
   <div class="card center" style="margin-top:16px"><p class="muted">Voto enviado. Esperando ${esc(parNome)} votar…</p></div>`);
   talvezRevelar();
 }
 function responderEu(i){
   minhaResp=i;const item=PERGUNTAS[perguntas[rodada]];const q=item.q,ops=item.ops;fase='aposta';
-  tela(`<h1>Quiz de Casal</h1><p class="sub">Pergunta ${rodada+1} de 10</p>${placarHtml()}
-  <div class="card" style="margin-top:16px"><div class="q">${esc(q)}</div><p class="muted">Agora, o que <b>${esc(parNome)}</b> respondeu?</p>
+  tela(`<h1>Quiz de Casal</h1><p class="sub">Rodada ${rodada+1} de 10</p>${placarHtml()}
+  <div class="card" style="margin-top:16px"><div class="q">${esc(q)}</div><p class="muted"><b>Passo 2 de 2 — seu palpite.</b> O que você acha que <b>${esc(parNome)}</b> escolheu como resposta dele(a)?</p>
   ${ops.map((o,j)=>`<button class="opt" onclick="apostar(${j})">${esc(o)}</button>`).join('')}</div>`);
 }
 function apostar(j){
   minhaAposta=j;fase='espera';
   conn.send({t:'resp',rodada,resp:minhaResp,aposta:minhaAposta});
-  tela(`<h1>Quiz de Casal</h1><p class="sub">Pergunta ${rodada+1} de 10</p>${placarHtml()}
+  tela(`<h1>Quiz de Casal</h1><p class="sub">Rodada ${rodada+1} de 10</p>${placarHtml()}
   <div class="card center" style="margin-top:16px"><p class="muted">Resposta enviada. Esperando ${esc(parNome)} responder…</p></div>`);
   talvezRevelar();
 }
@@ -157,7 +157,7 @@ function talvezRevelar(){
     const concordou=meuVoto===votoPar;
     if(concordou){placar[0]++;placar[1]++;}
     const ultimaQ=rodada===9;
-    tela(`<h1>Quiz de Casal</h1><p class="sub">Pergunta ${rodada+1} de 10</p>${placarHtml()}
+    tela(`<h1>Quiz de Casal</h1><p class="sub">Rodada ${rodada+1} de 10</p>${placarHtml()}
     <div class="card" style="margin-top:16px"><span class="tag">Quem dos dois?</span><div class="q">${esc(item.quem)}</div>
     <p class="muted">Você votou: <b>${esc(meuVoto)}</b><br>${esc(parNome)} votou: <b>${esc(votoPar)}</b></p>
     <p class="${concordou?'ok':'bad'}">${concordou?'Vocês concordaram! +1 ponto para cada um.':'Vocês discordaram dessa vez.'}</p>
@@ -169,9 +169,12 @@ function talvezRevelar(){
   const euAcertei=minhaAposta===respPar.resp, parAcertou=respPar.aposta===minhaResp;
   if(euAcertei)placar[0]++; if(parAcertou)placar[1]++;
   const ultima=rodada===9;
-  tela(`<h1>Quiz de Casal</h1><p class="sub">Pergunta ${rodada+1} de 10</p>${placarHtml()}
+  tela(`<h1>Quiz de Casal</h1><p class="sub">Rodada ${rodada+1} de 10</p>${placarHtml()}
   <div class="card" style="margin-top:16px"><div class="q">${esc(q)}</div>
-  <p class="muted">Você respondeu: <b>${esc(ops[minhaResp])}</b><br>${esc(parNome)} respondeu: <b>${esc(ops[respPar.resp])}</b></p>
+  <p class="muted">Você escolheu: <b>${esc(ops[minhaResp])}</b><br>
+  Você achou que ${esc(parNome)} escolheria: <b>${esc(ops[minhaAposta])}</b><br><br>
+  ${esc(parNome)} escolheu: <b>${esc(ops[respPar.resp])}</b><br>
+  ${esc(parNome)} achou que você escolheria: <b>${esc(ops[respPar.aposta])}</b></p>
   <p class="${euAcertei?'ok':'bad'}">${euAcertei?'Você acertou a resposta do par! +1 ponto':'Você errou a resposta do par.'}</p>
   <p class="${parAcertou?'ok':'bad'}">${parAcertou?esc(parNome)+' acertou a sua resposta! +1 ponto':esc(parNome)+' errou a sua resposta.'}</p>
   ${souHost?`<button onclick="proxima()">${ultima?'Ver resultado':'Próxima pergunta'}</button>`:'<p class="muted center">Esperando o par avançar…</p>'}
