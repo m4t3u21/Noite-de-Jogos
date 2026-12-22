@@ -8,7 +8,7 @@
 ## Jogos
 
 - ❓ **Quem sou eu?** — os amigos dão dicas e você descobre quem é.
-- 🔤 **Quem é mais pica?** — escolha uma categoria e sorteie uma letra de A a Z.
+- 🔤 **Quem é mais pica?** — escolha uma categoria e sorteie uma letra de A a Z. Cada um fala um nome com a letra e o grupo entra em consenso sobre qual é o mais pica, o melhor de todos.
 - 🎭 **Mímica** — sem falar nada, só gestos, com cronômetro opcional de 60 segundos.
 - 👁️ **Quem é o impostor?** — um jogador não sabe a palavra secreta. Descubram quem é.
 

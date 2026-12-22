@@ -432,7 +432,7 @@
 
   function telaCategoriasPica() {
     const el = tela('categorias pica', `
-      ${topo('Quem é mais pica?', 'Escolha uma categoria e sorteie a letra.')}
+      ${topo('Quem é mais pica?', 'Escolha uma categoria. Depois da letra, cada um fala um nome e vocês decidem juntos qual é o mais pica.')}
       <div class="grade">
         ${CATEGORIAS_PICA.map(([id, nome, ic]) => `
           <button class="categoria" data-pica="${id}">${icone(ic)}<span>${nome}</span></button>`).join('')}
@@ -452,6 +452,7 @@
       <p class="etiqueta">${nomeCategoria}</p>
       <h1 class="pergunta">Quem é mais pica?</h1>
       <div class="centro"><div class="letra parada" aria-hidden="true">?</div></div>
+      <p class="instrucao instrucao-pica">Sorteie a letra para começar a discussão.</p>
       <p class="so-leitor" role="status"></p>
       <button class="principal sortear">SORTEAR LETRA</button>
       <button class="trocar-categoria">Trocar categoria</button>`);
@@ -481,6 +482,7 @@
         ultimaLetra = final;
         caixa.className = 'letra final';
         status.textContent = `Categoria ${nomeCategoria}. Letra sorteada: ${final}`;
+        el.querySelector('.instrucao-pica').textContent = 'Cada um fala um nome com essa letra. Entrem em consenso: qual é o mais pica, o melhor de todos?';
         botao.textContent = 'SORTEAR OUTRA LETRA';
         botao.disabled = false;
         if (navigator.vibrate) navigator.vibrate(80);
