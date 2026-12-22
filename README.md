@@ -1,3 +1,21 @@
+<p align="center"><img src="assets/banner.svg" alt="Noite de Jogos" width="100%"></p>
+
+<p align="center">
+  <a href="https://m4t3u21.github.io/Noite-de-Jogos/"><strong>▶ Jogar agora</strong></a> ·
+  Sem cadastro · Funciona offline depois da primeira abertura · Feito por <a href="https://github.com/m4t3u21">m4t3u21</a>
+</p>
+
+## Jogos
+
+- ❓ **Quem sou eu?** — os amigos dão dicas e você descobre quem é.
+- 🔤 **Quem é mais pica?** — escolha uma categoria e sorteie uma letra de A a Z.
+- 🎭 **Mímica** — sem falar nada, só gestos, com cronômetro opcional de 60 segundos.
+- 👁️ **Quem é o impostor?** — um jogador não sabe a palavra secreta. Descubram quem é.
+
+Cada categoria tem 50 opções. O visual muda sozinho nas datas festivas: tema de Natal de 21 a 30 de dezembro e de Ano Novo de 1 a 10 de janeiro.
+
+---
+
 # Noite de Jogos
 
 Site de mini-jogos: **Quem sou eu?**, **Quem é mais pica?** (com categorias e letra de A a Z) e **Mímica** (com cronômetro opcional de 60 segundos e vibração no fim) e **Quem é o impostor?** (celular passando de mão em mão, um jogador sem saber a palavra).
