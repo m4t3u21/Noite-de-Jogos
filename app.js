@@ -184,12 +184,17 @@
             <span class="jogo-icone">${icone(ic)}</span>
             <span class="jogo-texto"><strong>${nome}</strong><small>${desc}</small></span><span class="jogo-seta" aria-hidden="true">›</span>
           </button>`).join('')}
+        <button class="jogo impostor" id="quiz-casal">
+          <span class="jogo-icone">💘</span>
+          <span class="jogo-texto"><strong>Quiz de Casal</strong><small>Online, cada um no seu celular. Quem conhece mais o outro?</small></span><span class="jogo-seta" aria-hidden="true">›</span>
+        </button>
       </div>
       <div class="acoes-inicio">
         <button class="acao-inicio compartilhar">${icone('compartilhar')}<span>Compartilhar no WhatsApp</span></button>
         ${conviteInstalacao ? `<button class="acao-inicio instalar">${icone('baixar')}<span>Adicionar à tela inicial</span></button>` : ''}
       </div>`);
     el.querySelectorAll('[data-jogo]').forEach(b => b.onclick = () => ir(b.dataset.jogo));
+    el.querySelector('#quiz-casal').onclick = () => { location.href = 'casal.html'; };
     el.querySelector('.compartilhar').onclick = compartilhar;
     const botaoInstalar = el.querySelector('.instalar');
     if (botaoInstalar) botaoInstalar.onclick = instalar;

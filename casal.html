@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2b1035">
+<title>Quiz de Casal — Quem conhece mais?</title>
+<style>
+  *{box-sizing:border-box} body{margin:0;font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;background:linear-gradient(160deg,#2b1035,#4a1042 55%,#701c4f);color:#fff;min-height:100vh}
+  main{max-width:520px;margin:0 auto;padding:24px 18px 40px}
+  h1{font-size:30px;margin:10px 0 4px;text-align:center} .sub{text-align:center;opacity:.85;margin:0 0 22px}
+  .card{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);border-radius:18px;padding:20px;margin-bottom:16px}
+  label{display:block;font-size:14px;opacity:.9;margin-bottom:6px}
+  input{width:100%;padding:14px;border-radius:12px;border:none;font-size:17px;margin-bottom:14px}
+  button{width:100%;padding:16px;border:none;border-radius:14px;font-size:17px;font-weight:700;cursor:pointer;background:#ff5d8f;color:#fff;margin-bottom:10px}
+  button.sec{background:rgba(255,255,255,.14)} button:disabled{opacity:.45}
+  .code{font-size:40px;font-weight:800;letter-spacing:6px;text-align:center;padding:10px 0}
+  .opt{display:block;width:100%;text-align:left;background:rgba(255,255,255,.12);font-weight:600}
+  .opt.sel{background:#ff5d8f}
+  .score{display:flex;gap:12px} .score div{flex:1;text-align:center;background:rgba(255,255,255,.08);border-radius:14px;padding:12px}
+  .score b{font-size:26px;display:block}
+  .q{font-size:21px;font-weight:700;line-height:1.35;margin:6px 0 16px}
+  .muted{opacity:.85;font-size:15px;line-height:1.5} .center{text-align:center}
+  .ok{color:#7dffb2;font-weight:700}.bad{color:#ffb3c2;font-weight:700}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script>
+const PERGUNTAS=[
+["Qual é a sua comida favorita?",["Pizza","Churrasco","Japonês","Massas"]],
+["Qual programa você prefere num sábado à noite?",["Filme em casa","Sair para comer","Festa com amigos","Jogar videogame"]],
+["Qual é a sua maior mania?",["Mexer no celular toda hora","Arrumar tudo no lugar","Cantar no banho","Dormir tarde"]],
+["Se ganhasse uma viagem hoje, para onde iria?",["Praia no Nordeste","Europa","Disney","Uma cabana na serra"]],
+["Qual é o seu maior medo?",["Altura","Insetos","Ficar sozinho(a)","Falar em público"]],
+["O que você mais valoriza num relacionamento?",["Confiança","Carinho","Companheirismo","Diversão"]],
+["Qual é o seu talento escondido?",["Cozinhar","Dançar","Imitar vozes","Desenhar"]],
+["Como você gosta de ser acordado(a)?",["Com café da manhã","Com beijo","Com música","Sozinho(a), sem ninguém falando"]],
+["Qual filme você assiste mil vezes?",["Comédia","Ação","Romance","Terror"]],
+["Qual é o seu maior sonho?",["Viajar o mundo","Ter uma casa própria","Passar num concurso","Ter um negócio próprio"]],
+["O que te deixa mais irritado(a)?",["Trânsito","Gente atrasada","Barulho","Ficar com fome"]],
+["Qual é a sua bebida favorita?",["Refrigerante","Suco","Café","Cerveja"]],
+["Se pudesse ter um superpoder, qual seria?",["Voar","Ler mentes","Ficar invisível","Teleportar"]],
+["Qual é o seu dia perfeito?",["Praia e sol","Dormir até tarde","Passear sem rumo","Ficar em casa sem fazer nada"]],
+["O que você faria com um milhão de reais?",["Compraria uma casa","Viajaria o mundo","Investiria","Ajudaria a família"]],
+["Qual é a sua estação favorita?",["Verão","Inverno","Outono","Primavera"]],
+["Como você demonstra carinho?",["Abraçando","Com palavras","Fazendo favores","Dando presentes"]],
+["Qual é o seu maior defeito?",["Teimosia","Impaciência","Esquecimento","Ciúme"]],
+["Que tipo de música você mais ouve?",["Sertanejo","Funk","Rock","MPB"]],
+["Qual animal você teria como pet?",["Cachorro","Gato","Peixe","Nenhum"]],
+["O que você prefere no café da manhã?",["Pão com ovo","Frutas","Bolo","Só café"]],
+["Qual é o seu lugar favorito em Angra?",["Praia","Ilha","Centro","Em casa mesmo"]],
+["Se fosse um personagem, seria:",["Herói","Vilão engraçado","Sábio","Aventureiro"]],
+["Qual é a sua maior qualidade?",["Lealdade","Bom humor","Paciência","Determinação"]],
+["O que você mais quer fazer juntos?",["Viajar","Morar juntos","Casar","Ter um pet"]],
+["Como você reage numa briga?",["Fala na hora","Fica quieto(a)","Chora","Sai para esfriar a cabeça"]],
+["Qual sobremesa você escolhe?",["Chocolate","Sorvete","Pudim","Açaí"]],
+["Qual é o seu hobby favorito?",["Pescar","Jogar","Assistir série","Esporte"]],
+["Que horas você prefere dormir?",["Antes das 22h","22h–23h","Meia-noite","De madrugada"]],
+["Qual presente você mais gosta de ganhar?",["Roupa","Perfume","Experiência a dois","Algo feito à mão"]]
+];
+const app=document.getElementById('app');
+let peer=null,conn=null,meuNome='',parNome='',souHost=false;
+let perguntas=[],rodada=0,minhaResp=null,minhaAposta=null,respPar=null,placar=[0,0],fase='inicio';
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function tela(html){app.innerHTML=html}
+function inicio(msg=''){
+  fase='inicio';
+  tela(`<h1>💘 Quiz de Casal</h1><p class="sub">Quem conhece mais o outro?<br>Cada um no seu celular, jogando juntos.</p>
+  ${msg?`<div class="card center">${msg}</div>`:''}
+  <div class="card"><label>Seu nome</label><input id="nome" maxlength="20" placeholder="Ex.: Mateus" value="${esc(meuNome)}">
+  <button onclick="criar()">Criar sala e gerar código</button>
+  <label style="margin-top:8px">Ou entre com o código do par</label><input id="codigo" maxlength="5" placeholder="Ex.: K7P2X" style="text-transform:uppercase">
+  <button class="sec" onclick="entrar()">Entrar na sala</button></div>
+  <p class="muted center">São 10 perguntas. Em cada uma, você responde sobre você e depois tenta adivinhar a resposta do seu par. Quem acertar mais, vence.</p>`);
+}
+function pegarNome(){meuNome=document.getElementById('nome').value.trim()||'Jogador';return meuNome}
+function novoCodigo(){const c='ABCDEFGHJKMNPQRSTUVWXYZ23456789';let s='';for(let i=0;i<5;i++)s+=c[Math.floor(Math.random()*c.length)];return s}
+function criar(){
+  pegarNome();souHost=true;const codigo=novoCodigo();
+  tela(`<h1>💘 Quiz de Casal</h1><div class="card center"><p class="muted">Passe este código para o seu par:</p><div class="code">${codigo}</div><p class="muted" id="status">Esperando o par entrar…</p></div>`);
+  peer=new Peer('quiz-casal-'+codigo.toLowerCase());
+  peer.on('connection',c=>{conn=c;ligar();});
+  peer.on('error',e=>{document.getElementById('status').textContent='Deu um erro ao criar a sala. Volte e tente de novo.';});
+}
+function entrar(){
+  pegarNome();souHost=false;const codigo=document.getElementById('codigo').value.trim().toUpperCase();
+  if(codigo.length<4){alert('Digite o código da sala.');return}
+  tela(`<h1>💘 Quiz de Casal</h1><div class="card center"><p class="muted" id="status">Conectando na sala ${esc(codigo)}…</p></div>`);
+  peer=new Peer();
+  peer.on('open',()=>{conn=peer.connect('quiz-casal-'+codigo.toLowerCase(),{reliable:true});ligar();});
+  peer.on('error',()=>{inicio('Não consegui conectar. Confira o código e tente de novo.');});
+}
+function ligar(){
+  conn.on('open',()=>{conn.send({t:'ola',nome:meuNome});});
+  conn.on('data',d=>{
+    if(d.t==='ola'){parNome=d.nome;
+      if(souHost){perguntas=sortear();conn.send({t:'comecar',perguntas});comecar();}
+    }
+    if(d.t==='comecar'){perguntas=d.perguntas;comecar();}
+    if(d.t==='resp'){respPar=d;talvezRevelar();}
+    if(d.t==='proxima'){rodada=d.rodada;rodadaAtual();}
+    if(d.t==='revanche'){perguntas=d.perguntas;placar=[0,0];rodada=0;rodadaAtual();}
+  });
+  conn.on('close',()=>inicio('A conexão caiu. Criem uma nova sala para jogar de novo.'));
+}
+function sortear(){const idx=PERGUNTAS.map((_,i)=>i).sort(()=>Math.random()-.5).slice(0,10);return idx}
+function comecar(){placar=[0,0];rodada=0;rodadaAtual();}
+function placarHtml(){return `<div class="score"><div>${esc(meuNome)}<b>${placar[0]}</b></div><div>${esc(parNome)}<b>${placar[1]}</b></div></div>`}
+function rodadaAtual(){
+  minhaResp=null;minhaAposta=null;respPar=null;fase='eu';
+  const [q,ops]=PERGUNTAS[perguntas[rodada]];
+  tela(`<h1>💘 Quiz de Casal</h1><p class="sub">Pergunta ${rodada+1} de 10</p>${placarHtml()}
+  <div class="card" style="margin-top:16px"><div class="q">${esc(q)}</div><p class="muted">Primeiro, responda sobre <b>você</b>:</p>
+  ${ops.map((o,i)=>`<button class="opt" onclick="responderEu(${i})">${esc(o)}</button>`).join('')}</div>`);
+}
+function responderEu(i){
+  minhaResp=i;const [q,ops]=PERGUNTAS[perguntas[rodada]];fase='aposta';
+  tela(`<h1>💘 Quiz de Casal</h1><p class="sub">Pergunta ${rodada+1} de 10</p>${placarHtml()}
+  <div class="card" style="margin-top:16px"><div class="q">${esc(q)}</div><p class="muted">Agora, o que <b>${esc(parNome)}</b> respondeu?</p>
+  ${ops.map((o,j)=>`<button class="opt" onclick="apostar(${j})">${esc(o)}</button>`).join('')}</div>`);
+}
+function apostar(j){
+  minhaAposta=j;fase='espera';
+  conn.send({t:'resp',rodada,resp:minhaResp,aposta:minhaAposta});
+  tela(`<h1>💘 Quiz de Casal</h1><p class="sub">Pergunta ${rodada+1} de 10</p>${placarHtml()}
+  <div class="card center" style="margin-top:16px"><p class="muted">Resposta enviada. Esperando ${esc(parNome)} responder…</p></div>`);
+  talvezRevelar();
+}
+function talvezRevelar(){
+  if(fase!=='espera'||!respPar||respPar.rodada!==rodada)return;
+  fase='revela';
+  const [q,ops]=PERGUNTAS[perguntas[rodada]];
+  const euAcertei=minhaAposta===respPar.resp, parAcertou=respPar.aposta===minhaResp;
+  if(euAcertei)placar[0]++; if(parAcertou)placar[1]++;
+  const ultima=rodada===9;
+  tela(`<h1>💘 Quiz de Casal</h1><p class="sub">Pergunta ${rodada+1} de 10</p>${placarHtml()}
+  <div class="card" style="margin-top:16px"><div class="q">${esc(q)}</div>
+  <p class="muted">Você respondeu: <b>${esc(ops[minhaResp])}</b><br>${esc(parNome)} respondeu: <b>${esc(ops[respPar.resp])}</b></p>
+  <p class="${euAcertei?'ok':'bad'}">${euAcertei?'Você acertou a resposta do par! +1 ponto':'Você errou a resposta do par.'}</p>
+  <p class="${parAcertou?'ok':'bad'}">${parAcertou?esc(parNome)+' acertou a sua resposta! +1 ponto':esc(parNome)+' errou a sua resposta.'}</p>
+  ${souHost?`<button onclick="proxima()">${ultima?'Ver resultado':'Próxima pergunta'}</button>`:'<p class="muted center">Esperando o par avançar…</p>'}
+  </div>`);
+}
+function proxima(){
+  if(rodada===9){conn.send({t:'proxima',rodada:10});resultado();return}
+  rodada++;conn.send({t:'proxima',rodada});rodadaAtual();
+}
+function resultado(){
+  const venceu=placar[0]>placar[1],empatou=placar[0]===placar[1];
+  tela(`<h1>${empatou?'🤝 Empate!':venceu?'🏆 Você venceu!':'💔 '+esc(parNome)+' venceu!'}</h1>
+  <p class="sub">${empatou?'Vocês se conhecem na mesma medida.':venceu?'Você conhece '+esc(parNome)+' melhor do que o contrário.':esc(parNome)+' te conhece melhor. Revanche?'}</p>
+  ${placarHtml()}
+  <div class="card" style="margin-top:16px">${souHost?'<button onclick="revanche()">Jogar de novo</button>':'<p class="muted center">Esperando o par pedir revanche…</p>'}
+  <button class="sec" onclick="location.reload()">Sair</button></div>`);
+}
+// convidado recebe rodada 10 = resultado
+const _rodadaAtual=rodadaAtual;
+rodadaAtual=function(){if(rodada>=10){resultado();return}_rodadaAtual();};
+function revanche(){perguntas=sortear();conn.send({t:'revanche',perguntas});placar=[0,0];rodada=0;_rodadaAtual();}
+inicio();
+</script>
+</body>
+</html>
