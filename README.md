@@ -1,6 +1,6 @@
 # Noite de Jogos
 
-Site de mini-jogos: **Quem sou eu?**, **Quem é mais pica?** e **Mímica**.
+Site de mini-jogos: **Quem sou eu?**, **Quem é mais pica?** (com categorias e letra de A a Z) e **Mímica** (com cronômetro opcional de 60 segundos e vibração no fim).
 HTML, CSS e JavaScript puros: sem cadastro, sem servidor, sem serviços externos.
 
 ## Arquivos
@@ -47,9 +47,13 @@ O site precisa de internet para abrir.
 
 **Alternativa sem GitHub:** em https://app.netlify.com/drop você arrasta a pasta e recebe um link. Crie a conta gratuita para o site não expirar.
 
+## Visual e temas
+
+O tema padrão é escuro, com cara de noite. Ele muda sozinho conforme a data do aparelho: de 21 a 30 de dezembro vira tema de Natal e de 1 a 10 de janeiro vira tema de Ano Novo. Fora desses períodos, volta ao tema normal.
+
 ## Como o sorteio e os nomes funcionam
 
-- Uma palavra só repete depois que toda a categoria foi usada. Esse controle vale enquanto a aba estiver aberta; fechando o site, começa um novo ciclo.
+- Cada categoria do Quem sou eu? e da Mímica tem 50 opções. Uma palavra só repete depois que toda a categoria foi usada. Esse controle vale enquanto a aba estiver aberta; fechando o site, começa um novo ciclo.
 - Os nomes ficam no `localStorage` de cada navegador. Não vão para outros aparelhos nem para servidores. Aba anônima ou limpar os dados do navegador apaga a lista.
 - Nomes escritos exatamente iguais contam uma vez só. Use "João pai" e "João filho".
 - Com um único nome cadastrado, ele sempre será o sorteado.

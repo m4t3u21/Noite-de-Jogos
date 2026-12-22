@@ -1,12 +1,12 @@
 :root {
-  --fundo: #f3f4f8;
-  --cartao: #ffffff;
-  --tinta: #1d2033;
-  --suave: #5a5f75;
-  --linha: #dcdfe9;
-  --quem: #2b45c4;
-  --pica: #b93a1f;
-  --mimica: #0f6b50;
+  --fundo: #12142b;
+  --cartao: #1e2142;
+  --tinta: #f4f5ff;
+  --suave: #b9bce0;
+  --linha: #363a63;
+  --quem: #3b5bff;
+  --pica: #d94f30;
+  --mimica: #12805f;
   --amarelo: #ffd250;
 }
 * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -50,8 +50,8 @@ svg { width: 28px; height: 28px; flex: none; }
 .jogo small { display: block; font-size: .98rem; margin-top: 6px; opacity: .92; }
 .jogo-icone { display: grid; place-items: center; width: 60px; height: 60px; flex: none; border-radius: 16px; background: rgba(255,255,255,.17); }
 .jogo-icone svg { width: 34px; height: 34px; }
-.jogo.futuro { background: none; color: var(--suave); border: 2px dashed #bfc3d3; }
-.futuro .jogo-icone { background: #e5e7ef; }
+.jogo.futuro { background: none; color: var(--suave); border: 2px dashed var(--linha); }
+.futuro .jogo-icone { background: var(--cartao); }
 button.jogo:active, .categoria:active, .principal:active:not(:disabled) { transform: scale(.97); }
 
 /* Categorias */
@@ -72,7 +72,7 @@ button.jogo:active, .categoria:active, .principal:active:not(:disabled) { transf
 }
 .categoria svg { color: var(--cor); width: 32px; height: 32px; }
 .categoria small { font-weight: 400; font-size: .82rem; color: var(--suave); margin-top: -10px; }
-.categoria.especial { border: 2px solid var(--cor); background: #e8f4ef; }
+.categoria.especial { border: 2px solid var(--cor); background: #173d31; }
 @media (hover: hover) { .categoria:hover { border-color: var(--cor); } }
 
 /* Telas de rodada */
@@ -112,6 +112,7 @@ button.jogo:active, .categoria:active, .principal:active:not(:disabled) { transf
   background: var(--cor); color: #fff; transition: transform .12s ease;
 }
 .palco .principal { background: #fff; color: var(--cor); }
+.palco .redondo { color: #1d2033; }
 .palco .proxima { margin-top: 4px; }
 .so-leitor { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 
@@ -120,7 +121,7 @@ button.jogo:active, .categoria:active, .principal:active:not(:disabled) { transf
 .campos label span { display: block; font-size: .85rem; color: var(--suave); margin-bottom: 3px; }
 .campos input {
   width: 100%; min-height: 52px; padding: 10px 14px; font-size: 1.1rem;
-  background: var(--cartao); border: 1px solid #bfc3d3; border-radius: 12px;
+  background: var(--cartao); border: 1px solid var(--linha); border-radius: 12px; color: var(--tinta);
 }
 .acoes {
   position: sticky; bottom: 0; display: grid; justify-items: center; gap: 8px;
@@ -137,3 +138,46 @@ button.jogo:active, .categoria:active, .principal:active:not(:disabled) { transf
   .campos { grid-template-columns: repeat(3, 1fr); }
 }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+
+/* Temas sazonais automáticos */
+body[data-tema="natal"] {
+  --fundo: #0d2b1f; --cartao: #173d2c; --linha: #2c5c44;
+  --quem: #1d7a4c; --pica: #c22f2f; --mimica: #8a5a12; --suave: #c4e3d2;
+}
+body[data-tema="ano-novo"] {
+  --fundo: #14100a; --cartao: #29200f; --linha: #57451c;
+  --quem: #8a6d1f; --pica: #b8860b; --mimica: #6d5a16; --suave: #ead9a8;
+}
+.decoracao { position: fixed; inset: 0; overflow: hidden; pointer-events: none; z-index: 0; }
+.decoracao span { position: absolute; font-size: 30px; opacity: .22; animation: flutuar 7s ease-in-out infinite alternate; }
+.decoracao span:nth-child(1) { top: 4%; left: 6%; }
+.decoracao span:nth-child(2) { top: 12%; right: 8%; animation-delay: -2s; }
+.decoracao span:nth-child(3) { top: 42%; left: 3%; animation-delay: -4s; }
+.decoracao span:nth-child(4) { top: 58%; right: 4%; animation-delay: -1s; }
+.decoracao span:nth-child(5) { bottom: 8%; left: 10%; animation-delay: -3s; }
+.decoracao span:nth-child(6) { bottom: 16%; right: 12%; animation-delay: -5s; }
+@keyframes flutuar { from { transform: translateY(-8px) rotate(-6deg); } to { transform: translateY(10px) rotate(8deg); } }
+.tela { position: relative; z-index: 1; }
+
+/* Opção de cronômetro da mímica */
+.opcao-cronometro {
+  display: flex; align-items: center; gap: 12px; width: 100%;
+  min-height: 60px; padding: 12px 16px; margin-bottom: 16px; text-align: left;
+  background: var(--cartao); border: 1px solid var(--linha); border-radius: 16px; font-weight: 700;
+}
+.opcao-cronometro svg { color: var(--cor); }
+.opcao-cronometro span:nth-child(2) { flex: 1; }
+.interruptor { width: 52px; height: 30px; flex: none; border-radius: 999px; background: var(--linha); position: relative; transition: background .15s; }
+.interruptor::after { content: ""; position: absolute; top: 3px; left: 3px; width: 24px; height: 24px; border-radius: 50%; background: #fff; transition: left .15s; }
+.opcao-cronometro[aria-checked="true"] .interruptor { background: var(--cor); }
+.opcao-cronometro[aria-checked="true"] .interruptor::after { left: 25px; }
+
+/* Cronômetro na rodada */
+.cronometro { display: flex; align-items: center; justify-content: center; gap: 14px; flex-wrap: wrap; }
+.cronometro-visor { font-size: 1.6rem; font-weight: 900; font-variant-numeric: tabular-nums; }
+.cronometro.urgente .cronometro-visor { color: var(--amarelo); animation: pulo .5s ease-in-out infinite alternate; }
+.cronometro-botao {
+  min-height: 48px; padding: 10px 18px; border-radius: 999px;
+  border: 2px solid rgba(255,255,255,.75); color: #fff; font-weight: 800;
+}
+.trocar-categoria { min-height: 48px; padding: 8px 16px; color: #fff; text-decoration: underline; font-weight: 700; }

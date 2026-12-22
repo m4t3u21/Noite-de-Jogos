@@ -4,6 +4,7 @@
   const app = document.getElementById('app');
   const CHAVE_NOMES = 'noiteDeJogos.nomes';
   const CHAVE_HISTORICO = 'noiteDeJogos.sorteados';
+  const CHAVE_CRONOMETRO = 'noiteDeJogos.cronometroMimica';
   const SEGUNDOS = 5;
 
   /* ---------- Armazenamento (tudo fica só neste navegador) ---------- */
@@ -20,6 +21,29 @@
   })();
   // Palavras já usadas: duram enquanto a aba estiver aberta, mesmo se a página recarregar.
   const historico = ler('sessionStorage', CHAVE_HISTORICO, {});
+  let cronometroMimica = ler('localStorage', CHAVE_CRONOMETRO, false) === true;
+
+  /* ---------- Tema: noite, natal (21 a 30/12) e ano novo (1 a 10/01) ---------- */
+  const TEMA = (() => {
+    const hoje = new Date();
+    const mes = hoje.getMonth() + 1, dia = hoje.getDate();
+    if (mes === 12 && dia >= 21 && dia <= 30) return 'natal';
+    if (mes === 1 && dia >= 1 && dia <= 10) return 'ano-novo';
+    return 'noite';
+  })();
+  document.body.dataset.tema = TEMA;
+  const metaTema = document.querySelector('meta[name="theme-color"]');
+  if (metaTema) metaTema.content = { noite: '#12142b', natal: '#0d2b1f', 'ano-novo': '#14100a' }[TEMA];
+  const EMOJIS_TEMA = {
+    noite: ['🌙', '⭐', '✨', '🌙', '⭐', '✨'],
+    natal: ['🎄', '❄️', '🎅', '⭐', '🎁', '❄️'],
+    'ano-novo': ['🎆', '✨', '🥂', '🎇', '⭐', '🍾']
+  }[TEMA];
+  const decoracao = document.createElement('div');
+  decoracao.className = 'decoracao';
+  decoracao.setAttribute('aria-hidden', 'true');
+  decoracao.innerHTML = EMOJIS_TEMA.map(e => `<span>${e}</span>`).join('');
+  document.body.prepend(decoracao);
 
   function sortear(chave, opcoes) {
     const r = Sorteio.proximo(opcoes, historico[chave] || {});
@@ -43,6 +67,13 @@
     interrogacao: '<path d="M8.500 8.500a3.500 3.500 0 1 1 5 3.200c-1 .5-1.500 1.200-1.500 2.300v.5M12 19h.01"/>',
     letras: '<path d="m3 18 5-12 5 12M5 14h6M16 7h5l-5 11h5"/>',
     mascara: '<path d="M4 4h16v7c0 6-4 9-8 9s-8-3-8-9zM8 9.500h2M14 9.500h2M8.500 14c2 2 5 2 7 0"/>',
+    musica: '<path d="M9 18V5l10-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="16" cy="16" r="3"/>',
+    cidade: '<path d="M4 21V8h7v13M11 21V4h9v17M2 21h20M7 12h.01M7 16h.01M15 8h.01M15 12h.01M15 16h.01"/>',
+    globo: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.7 3.8 9S14.5 18.4 12 21c-2.5-2.6-3.8-5.7-3.8-9S9.5 5.6 12 3z"/>',
+    comida: '<path d="M7 3v8M4.5 3v4a2.5 2.5 0 0 0 5 0V3M7 11v10M17 3c-1.8 1.8-2.5 4.5-2.5 7 0 2 .8 3 2.5 3v8M17 3v18"/>',
+    marca: '<path d="M3 12V4a1 1 0 0 1 1-1h8l9 9-9 9-9-9z"/><circle cx="8" cy="8" r="1.6"/>',
+    tv: '<rect x="3" y="7" width="18" height="13" rx="2"/><path d="m8 3 4 4 4-4"/>',
+    relogio: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/>',
     mais: '<path d="M12 5v14M5 12h14"/>',
     voltar: '<path d="m14 5-7 7 7 7"/>',
     fechar: '<path d="M6 6l12 12M18 6 6 18"/>'
@@ -107,11 +138,15 @@
   function telaInicio() {
     const jogos = [
       ['quem', 'Quem sou eu?', 'Os amigos dão dicas e você descobre.', 'interrogacao'],
-      ['pica', 'Quem é mais pica?', 'Sorteie uma letra e deixe a conversa rolar.', 'letras'],
+      ['pica', 'Quem é mais pica?', 'Escolha uma categoria e sorteie uma letra.', 'letras'],
       ['mimica', 'Mímica', 'Sem falar nada: só gestos.', 'mascara']
     ];
     const el = tela('inicio', `
-      <header class="marca"><h1>Noite de Jogos</h1><p>Chama a galera e escolhe um jogo.</p></header>
+      <header class="marca"><h1>Noite de Jogos</h1><p>${{
+        noite: 'Chama a galera e escolhe um jogo.',
+        natal: '🎄 Edição de Natal: chama a galera e escolhe um jogo.',
+        'ano-novo': '🎆 Edição de Ano Novo: chama a galera e escolhe um jogo.'
+      }[TEMA]}</p></header>
       <div class="jogos">
         ${jogos.map(([id, nome, desc, ic]) => `
           <button class="jogo ${id}" data-jogo="${id}">
@@ -131,6 +166,9 @@
     const lista = mimica ? DADOS.mimica : DADOS.quemSouEu;
     const el = tela(`categorias ${jogo}`, `
       ${topo(mimica ? 'Mímica' : 'Quem sou eu?', 'Escolha uma categoria. A contagem começa na hora.')}
+      ${mimica ? `<button class="opcao-cronometro" role="switch" aria-checked="${cronometroMimica}">
+        ${icone('relogio')}<span>Cronômetro de 60 segundos</span>
+        <span class="interruptor" aria-hidden="true"></span></button>` : ''}
       <div class="grade">
         ${lista.map(c => `
           <button class="categoria${c.personalizada ? ' especial' : ''}" data-id="${c.id}">
@@ -139,6 +177,12 @@
           </button>`).join('')}
       </div>`);
     el.querySelector('[data-voltar]').onclick = () => voltar('inicio');
+    const botaoCronometro = el.querySelector('.opcao-cronometro');
+    if (botaoCronometro) botaoCronometro.onclick = () => {
+      cronometroMimica = !cronometroMimica;
+      gravar('localStorage', CHAVE_CRONOMETRO, cronometroMimica);
+      botaoCronometro.setAttribute('aria-checked', String(cronometroMimica));
+    };
     el.querySelectorAll('[data-id]').forEach(b => b.onclick = () => {
       const c = lista.find(x => x.id === b.dataset.id);
       if (c.personalizada) ir('sala');
@@ -205,8 +249,54 @@
       proxima.onclick = () => iniciarRodada(
         jogo, categoria, sortear(`${jogo}.${categoria.id}`, categoria.opcoes), true);
       el.appendChild(proxima);
+      if (jogo === 'mimica') montarCronometro(el, proxima);
       ajustar(p);
     }
+  }
+
+  // Cronômetro opcional de 60s da mímica, com vibração no fim.
+  function montarCronometro(el, antesDe) {
+    const caixa = document.createElement('div');
+    caixa.className = 'cronometro';
+    const visor = document.createElement('span');
+    visor.className = 'cronometro-visor';
+    visor.setAttribute('role', 'timer');
+    const botao = document.createElement('button');
+    botao.className = 'cronometro-botao';
+    caixa.append(visor, botao);
+    el.insertBefore(caixa, antesDe);
+    let restante = 60, rodando = false;
+    const mostrarTempo = () => {
+      visor.textContent = `⏱️ 1:${String(restante).padStart(2, '0')}`.replace('1:60', '1:00');
+      if (restante < 60) visor.textContent = `⏱️ 0:${String(restante).padStart(2, '0')}`;
+      caixa.classList.toggle('urgente', rodando && restante <= 10);
+    };
+    function terminar() {
+      rodando = false;
+      visor.textContent = '⏰ Tempo esgotado!';
+      caixa.classList.remove('urgente');
+      botao.textContent = 'Recomeçar cronômetro';
+      if (navigator.vibrate) navigator.vibrate([250, 120, 250, 120, 450]);
+    }
+    function tique() {
+      if (!rodando) return;
+      restante--;
+      mostrarTempo();
+      if (restante <= 0) return terminar();
+      if (restante <= 3 && navigator.vibrate) navigator.vibrate(60);
+      esperar(tique, 1000);
+    }
+    botao.onclick = () => {
+      if (rodando) { rodando = false; botao.textContent = 'Continuar cronômetro'; return; }
+      if (restante <= 0) restante = 60;
+      rodando = true;
+      botao.textContent = 'Pausar';
+      mostrarTempo();
+      esperar(tique, 1000);
+    };
+    mostrarTempo();
+    if (cronometroMimica) botao.click();
+    else botao.textContent = 'Iniciar cronômetro (60s)';
   }
 
   // Maior tamanho de letra em que nenhuma palavra é cortada.
@@ -288,17 +378,52 @@
     };
   }
 
-  /* ---------- Quem é mais pica? (só sorteia uma letra) ---------- */
+  /* ---------- Quem é mais pica? (categoria + letra de A a Z) ---------- */
+  const CATEGORIAS_PICA = [
+    ['livre', 'Livre', 'interrogacao'],
+    ['animais', 'Animais', 'pata'],
+    ['jogadores', 'Jogadores de futebol', 'bola'],
+    ['atores-br', 'Atores e atrizes brasileiros', 'estrela'],
+    ['atores-gringos', 'Atores e atrizes gringos', 'tv'],
+    ['cantores', 'Cantores e cantoras', 'musica'],
+    ['celebridades', 'Celebridades', 'mascara'],
+    ['cidades', 'Cidades', 'cidade'],
+    ['paises', 'Países', 'globo'],
+    ['comidas', 'Comidas', 'comida'],
+    ['marcas', 'Marcas', 'marca'],
+    ['filmes', 'Filmes e séries', 'claquete'],
+    ['profissoes', 'Profissões', 'maleta']
+  ];
   let ultimaLetra = null;
+  let categoriaPica = CATEGORIAS_PICA[0];
+
+  function telaCategoriasPica() {
+    const el = tela('categorias pica', `
+      ${topo('Quem é mais pica?', 'Escolha uma categoria e sorteie a letra.')}
+      <div class="grade">
+        ${CATEGORIAS_PICA.map(([id, nome, ic]) => `
+          <button class="categoria" data-pica="${id}">${icone(ic)}<span>${nome}</span></button>`).join('')}
+      </div>`);
+    el.querySelector('[data-voltar]').onclick = () => voltar('inicio');
+    el.querySelectorAll('[data-pica]').forEach(b => b.onclick = () => {
+      categoriaPica = CATEGORIAS_PICA.find(c => c[0] === b.dataset.pica);
+      ultimaLetra = null;
+      ir('picaLetra');
+    });
+  }
 
   function telaPica() {
+    const [, nomeCategoria] = categoriaPica;
     const el = tela('palco pica', `
-      <button class="redondo fechar" aria-label="Voltar ao início">${icone('fechar')}</button>
-      <h1 class="pergunta">Vamos descobrir quem é mais pica?</h1>
+      <button class="redondo fechar" aria-label="Voltar às categorias">${icone('fechar')}</button>
+      <p class="etiqueta">${nomeCategoria}</p>
+      <h1 class="pergunta">Quem é mais pica?</h1>
       <div class="centro"><div class="letra parada" aria-hidden="true">?</div></div>
       <p class="so-leitor" role="status"></p>
-      <button class="principal sortear">SORTEAR LETRA</button>`);
-    el.querySelector('.fechar').onclick = () => voltar('inicio');
+      <button class="principal sortear">SORTEAR LETRA</button>
+      <button class="trocar-categoria">Trocar categoria</button>`);
+    el.querySelector('.fechar').onclick = () => voltar('pica');
+    el.querySelector('.trocar-categoria').onclick = () => voltar('pica');
     const botao = el.querySelector('.sortear');
     const caixa = el.querySelector('.letra');
     const status = el.querySelector('[role=status]');
@@ -322,9 +447,10 @@
         }
         ultimaLetra = final;
         caixa.className = 'letra final';
-        status.textContent = `Letra sorteada: ${final}`;
+        status.textContent = `Categoria ${nomeCategoria}. Letra sorteada: ${final}`;
         botao.textContent = 'SORTEAR OUTRA LETRA';
         botao.disabled = false;
+        if (navigator.vibrate) navigator.vibrate(80);
       })();
     };
   }
@@ -334,7 +460,8 @@
     quem: () => telaCategorias('quem'),
     mimica: () => telaCategorias('mimica'),
     sala: telaSala,
-    pica: telaPica,
+    pica: telaCategoriasPica,
+    picaLetra: telaPica,
     rodada: telaRodada
   };
 
