@@ -7,6 +7,7 @@
   --quem: #3b5bff;
   --pica: #d94f30;
   --mimica: #12805f;
+  --impostor: #6d28a8;
   --amarelo: #ffd250;
 }
 * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -26,6 +27,7 @@ svg { width: 28px; height: 28px; flex: none; }
 .quem { --cor: var(--quem); }
 .pica { --cor: var(--pica); }
 .mimica { --cor: var(--mimica); }
+.impostor { --cor: var(--impostor); }
 
 .tela {
   max-width: 720px;
@@ -142,11 +144,11 @@ button.jogo:active, .categoria:active, .principal:active:not(:disabled) { transf
 /* Temas sazonais automáticos */
 body[data-tema="natal"] {
   --fundo: #0d2b1f; --cartao: #173d2c; --linha: #2c5c44;
-  --quem: #1d7a4c; --pica: #c22f2f; --mimica: #8a5a12; --suave: #c4e3d2;
+  --quem: #1d7a4c; --pica: #c22f2f; --mimica: #8a5a12; --impostor: #7a1f3d; --suave: #c4e3d2;
 }
 body[data-tema="ano-novo"] {
   --fundo: #14100a; --cartao: #29200f; --linha: #57451c;
-  --quem: #8a6d1f; --pica: #b8860b; --mimica: #6d5a16; --suave: #ead9a8;
+  --quem: #8a6d1f; --pica: #b8860b; --mimica: #6d5a16; --impostor: #7a5c00; --suave: #ead9a8;
 }
 .decoracao { position: fixed; inset: 0; overflow: hidden; pointer-events: none; z-index: 0; }
 .decoracao span { position: absolute; font-size: 30px; opacity: .22; animation: flutuar 7s ease-in-out infinite alternate; }
@@ -181,3 +183,9 @@ body[data-tema="ano-novo"] {
   border: 2px solid rgba(255,255,255,.75); color: #fff; font-weight: 800;
 }
 .trocar-categoria { min-height: 48px; padding: 8px 16px; color: #fff; text-decoration: underline; font-weight: 700; }
+
+/* Quem é o impostor */
+.passar { max-width: 560px; }
+.passar-titulo { font-size: 1.25rem; font-weight: 700; opacity: .92; }
+.passar-nome { font-size: clamp(2.4rem, 11vw, 4.2rem); font-weight: 900; line-height: 1.08; margin: 10px 0; text-wrap: balance; }
+.passar-aviso { font-size: 1.05rem; opacity: .92; }

@@ -1,6 +1,6 @@
 # Noite de Jogos
 
-Site de mini-jogos: **Quem sou eu?**, **Quem é mais pica?** (com categorias e letra de A a Z) e **Mímica** (com cronômetro opcional de 60 segundos e vibração no fim).
+Site de mini-jogos: **Quem sou eu?**, **Quem é mais pica?** (com categorias e letra de A a Z) e **Mímica** (com cronômetro opcional de 60 segundos e vibração no fim) e **Quem é o impostor?** (celular passando de mão em mão, um jogador sem saber a palavra).
 HTML, CSS e JavaScript puros: sem cadastro, sem servidor, sem serviços externos.
 
 ## Arquivos

@@ -74,6 +74,7 @@
     marca: '<path d="M3 12V4a1 1 0 0 1 1-1h8l9 9-9 9-9-9z"/><circle cx="8" cy="8" r="1.6"/>',
     tv: '<rect x="3" y="7" width="18" height="13" rx="2"/><path d="m8 3 4 4 4-4"/>',
     relogio: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/>',
+    olho: '<path d="M2.5 12S6 5 12 5s9.5 7 9.5 7-3.5 7-9.5 7-9.5-7-9.5-7z"/><circle cx="12" cy="12" r="3"/>',
     mais: '<path d="M12 5v14M5 12h14"/>',
     voltar: '<path d="m14 5-7 7 7 7"/>',
     fechar: '<path d="M6 6l12 12M18 6 6 18"/>'
@@ -139,7 +140,8 @@
     const jogos = [
       ['quem', 'Quem sou eu?', 'Os amigos dão dicas e você descobre.', 'interrogacao'],
       ['pica', 'Quem é mais pica?', 'Escolha uma categoria e sorteie uma letra.', 'letras'],
-      ['mimica', 'Mímica', 'Sem falar nada: só gestos.', 'mascara']
+      ['mimica', 'Mímica', 'Sem falar nada: só gestos.', 'mascara'],
+      ['impostor', 'Quem é o impostor?', 'Um não sabe a palavra. Descubram quem.', 'olho']
     ];
     const el = tela('inicio', `
       <header class="marca"><h1>Noite de Jogos</h1><p>${{
@@ -153,10 +155,6 @@
             <span class="jogo-icone">${icone(ic)}</span>
             <span><strong>${nome}</strong><small>${desc}</small></span>
           </button>`).join('')}
-        <div class="jogo futuro">
-          <span class="jogo-icone">${icone('mais')}</span>
-          <span><strong>Em breve</strong><small>Espaço para um novo jogo.</small></span>
-        </div>
       </div>`);
     el.querySelectorAll('[data-jogo]').forEach(b => b.onclick = () => ir(b.dataset.jogo));
   }
@@ -255,7 +253,7 @@
   }
 
   // Cronômetro opcional de 60s da mímica, com vibração no fim.
-  function montarCronometro(el, antesDe) {
+  function montarCronometro(el, antesDe, segundos = 60, automatico = cronometroMimica) {
     const caixa = document.createElement('div');
     caixa.className = 'cronometro';
     const visor = document.createElement('span');
@@ -265,10 +263,9 @@
     botao.className = 'cronometro-botao';
     caixa.append(visor, botao);
     el.insertBefore(caixa, antesDe);
-    let restante = 60, rodando = false;
+    let restante = segundos, rodando = false;
     const mostrarTempo = () => {
-      visor.textContent = `⏱️ 1:${String(restante).padStart(2, '0')}`.replace('1:60', '1:00');
-      if (restante < 60) visor.textContent = `⏱️ 0:${String(restante).padStart(2, '0')}`;
+      visor.textContent = `⏱️ ${Math.floor(restante / 60)}:${String(restante % 60).padStart(2, '0')}`;
       caixa.classList.toggle('urgente', rodando && restante <= 10);
     };
     function terminar() {
@@ -288,15 +285,15 @@
     }
     botao.onclick = () => {
       if (rodando) { rodando = false; botao.textContent = 'Continuar cronômetro'; return; }
-      if (restante <= 0) restante = 60;
+      if (restante <= 0) restante = segundos;
       rodando = true;
       botao.textContent = 'Pausar';
       mostrarTempo();
       esperar(tique, 1000);
     };
     mostrarTempo();
-    if (cronometroMimica) botao.click();
-    else botao.textContent = 'Iniciar cronômetro (60s)';
+    if (automatico) botao.click();
+    else botao.textContent = `Iniciar cronômetro (${segundos >= 60 ? `${segundos / 60} min` : `${segundos}s`})`;
   }
 
   // Maior tamanho de letra em que nenhuma palavra é cortada.
@@ -455,6 +452,148 @@
     };
   }
 
+  /* ---------- Quem é o impostor? ---------- */
+  let impostorRodada = null;
+
+  function telaCategoriasImpostor() {
+    const el = tela('categorias impostor', `
+      ${topo('Quem é o impostor?', 'Escolha a categoria da palavra secreta.')}
+      <div class="grade">
+        ${DADOS.quemSouEu.map(c => `
+          <button class="categoria" data-impostor-cat="${c.id}">${icone(c.icone)}<span>${c.nome}</span></button>`).join('')}
+      </div>`);
+    el.querySelector('[data-voltar]').onclick = () => voltar('inicio');
+    el.querySelectorAll('[data-impostor-cat]').forEach(b => b.onclick = () => {
+      const categoria = DADOS.quemSouEu.find(c => c.id === b.dataset.impostorCat);
+      ir('impostorNomes', { categoriaId: categoria.id });
+    });
+  }
+
+  function telaNomesImpostor({ categoriaId }) {
+    const categoria = DADOS.quemSouEu.find(c => c.id === categoriaId) || DADOS.quemSouEu[0];
+    const el = tela('sala impostor', `
+      <header class="topo">
+        <button class="redondo" data-voltar aria-label="Voltar às categorias">${icone('voltar')}</button>
+        <div><h1>Quem vai jogar?</h1><p>Categoria: ${categoria.nome}. Mínimo de 3 jogadores. Os nomes ficam salvos só neste aparelho.</p></div>
+      </header>
+      <form novalidate>
+        <div class="campos">
+          ${Array.from({ length: 15 }, (_, i) => `
+            <label><span>Jogador ${i + 1}</span>
+              <input type="text" maxlength="30" autocomplete="off" autocapitalize="words" enterkeyhint="next">
+            </label>`).join('')}
+        </div>
+        <div class="acoes">
+          <p class="aviso" role="status"></p>
+          <button type="submit" class="principal">COMEÇAR</button>
+        </div>
+      </form>`);
+    const campos = [...el.querySelectorAll('input')];
+    const aviso = el.querySelector('.aviso');
+    campos.forEach((c, i) => {
+      c.value = nomes[i] || '';
+      c.onkeydown = e => {
+        if (e.key === 'Enter' && i < campos.length - 1) { e.preventDefault(); campos[i + 1].focus(); }
+      };
+    });
+    el.querySelector('[data-voltar]').onclick = () => voltar('impostor');
+    el.querySelector('form').onsubmit = e => {
+      e.preventDefault();
+      const lista = Sorteio.limparNomes(campos.map(c => c.value));
+      if (lista.length < 3) {
+        aviso.textContent = 'Precisa de pelo menos 3 jogadores.';
+        campos[lista.length].focus();
+        return;
+      }
+      nomes = lista;
+      gravar('localStorage', CHAVE_NOMES, nomes);
+      iniciarImpostor(categoria, lista, true);
+    };
+  }
+
+  function iniciarImpostor(categoria, jogadores, substituir = false) {
+    impostorRodada = {
+      categoria,
+      jogadores,
+      palavra: sortear(`impostor.${categoria.id}`, categoria.opcoes),
+      impostor: Sorteio.inteiro(jogadores.length),
+      atual: 0,
+      comeca: jogadores[Sorteio.inteiro(jogadores.length)]
+    };
+    ir('impostorPassar', {}, substituir);
+  }
+
+  function telaPassarImpostor() {
+    if (!impostorRodada) { atual = { tela: 'impostor', nivel: 0 }; guardar('replaceState', atual); mostrar(); return; }
+    const { jogadores, atual: indice, categoria, palavra, impostor } = impostorRodada;
+    const nome = jogadores[indice];
+    const el = tela('palco impostor', `
+      <button class="redondo fechar" aria-label="Encerrar jogo">${icone('fechar')}</button>
+      <p class="etiqueta">${categoria.nome} · Jogador ${indice + 1} de ${jogadores.length}</p>
+      <div class="centro"><div class="passar">
+        <p class="passar-titulo">Passe o celular para</p>
+        <p class="passar-nome">${nome}</p>
+        <p class="passar-aviso">Só ${nome} pode olhar a próxima tela.</p>
+      </div></div>
+      <button class="principal mostrar-segredo">SOU ${nome.toUpperCase()}, MOSTRAR</button>`);
+    el.querySelector('.fechar').onclick = () => voltar('impostor');
+    el.querySelector('.mostrar-segredo').onclick = () => {
+      const souImpostor = indice === impostor;
+      el.querySelector('.centro').innerHTML = souImpostor
+        ? `<div class="passar"><p class="passar-titulo">🤫 Você é o</p>
+           <p class="passar-nome">IMPOSTOR</p>
+           <p class="passar-aviso">A categoria é ${categoria.nome}. Disfarce e tente descobrir a palavra.</p></div>`
+        : `<div class="passar"><p class="passar-titulo">A palavra secreta é</p>
+           <p class="passar-nome">${palavra}</p>
+           <p class="passar-aviso">Guarde segredo. Dê dicas sem entregar a palavra.</p></div>`;
+      const botao = el.querySelector('.mostrar-segredo');
+      botao.textContent = indice + 1 < jogadores.length ? 'ESCONDER E PASSAR' : 'ESCONDER E COMEÇAR';
+      botao.onclick = () => {
+        impostorRodada.atual++;
+        if (impostorRodada.atual < jogadores.length) ir('impostorPassar', {}, true);
+        else ir('impostorDiscussao', {}, true);
+      };
+      if (navigator.vibrate) navigator.vibrate(souImpostor ? [80, 60, 80] : 50);
+    };
+  }
+
+  function telaDiscussaoImpostor() {
+    if (!impostorRodada) { atual = { tela: 'impostor', nivel: 0 }; guardar('replaceState', atual); mostrar(); return; }
+    const { categoria, jogadores, impostor, palavra, comeca } = impostorRodada;
+    const el = tela('palco impostor', `
+      <button class="redondo fechar" aria-label="Encerrar jogo">${icone('fechar')}</button>
+      <p class="etiqueta">${categoria.nome}</p>
+      <div class="centro"><div class="passar">
+        <p class="passar-titulo">Hora das dicas</p>
+        <p class="passar-nome">${comeca} começa</p>
+        <p class="passar-aviso">Cada um dá uma dica sobre a palavra. Depois, votem em quem é o impostor.</p>
+      </div></div>
+      <button class="principal revelar-impostor">REVELAR O IMPOSTOR</button>
+      <button class="trocar-categoria nova-rodada" hidden>NOVA RODADA</button>`);
+    el.querySelector('.fechar').onclick = () => voltar('impostor');
+    const revelar = el.querySelector('.revelar-impostor');
+    const nova = el.querySelector('.nova-rodada');
+    montarCronometro(el, revelar, 180, false);
+    let confirmando = false;
+    revelar.onclick = () => {
+      if (!confirmando) {
+        confirmando = true;
+        revelar.textContent = 'TOQUE DE NOVO PARA REVELAR';
+        esperar(() => { confirmando = false; revelar.textContent = 'REVELAR O IMPOSTOR'; }, 4000);
+        return;
+      }
+      el.querySelector('.centro').innerHTML = `
+        <div class="passar"><p class="passar-titulo">O impostor era</p>
+        <p class="passar-nome">${jogadores[impostor]}</p>
+        <p class="passar-aviso">A palavra secreta era: <strong>${palavra}</strong></p></div>`;
+      revelar.hidden = true;
+      nova.hidden = false;
+      nova.textContent = 'NOVA RODADA (MESMA CATEGORIA)';
+      if (navigator.vibrate) navigator.vibrate([120, 80, 200]);
+    };
+    nova.onclick = () => iniciarImpostor(categoria, jogadores, true);
+  }
+
   const TELAS = {
     inicio: telaInicio,
     quem: () => telaCategorias('quem'),
@@ -462,7 +601,11 @@
     sala: telaSala,
     pica: telaCategoriasPica,
     picaLetra: telaPica,
-    rodada: telaRodada
+    rodada: telaRodada,
+    impostor: telaCategoriasImpostor,
+    impostorNomes: telaNomesImpostor,
+    impostorPassar: telaPassarImpostor,
+    impostorDiscussao: telaDiscussaoImpostor
   };
 
   if (history.state && TELAS[history.state.tela]) atual = history.state;
