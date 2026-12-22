@@ -186,7 +186,7 @@ function talvezRevelar(){
   </div>`);
 }
 function proxima(){
-  if(rodada===9){conn.send({t:'proxima',rodada:10});resultado();return}
+  if(rodada===9){resultado();try{conn.send({t:'proxima',rodada:10})}catch(e){}return}
   rodada++;conn.send({t:'proxima',rodada});rodadaAtual();
 }
 function resultado(){
