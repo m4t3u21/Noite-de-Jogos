@@ -67,6 +67,7 @@ const PERGUNTAS=[
 {q:"Se vocês tivessem um dia livre sem gastar nada, fariam…",ops:["Praia","Piquenique","Maratona de série","Jogar em casa"]},
 {q:"O romantismo de vocês é…",ops:["Um é bem mais romântico","Os dois são românticos","Nenhum é muito romântico","Depende do dia"]}
 ];
+const VERSAO='20261222j';
 const app=document.getElementById('app');
 let peer=null,conn=null,meuNome='',parNome='',souHost=false;
 let perguntas=[],rodada=0,minhaResp=null,minhaAposta=null,respPar=null,placar=[0,0],fase='inicio',historico=[];
@@ -100,9 +101,10 @@ function entrar(){
   peer.on('error',()=>{inicio('Não consegui conectar. Confira o código e tente de novo.');});
 }
 function ligar(){
-  conn.on('open',()=>{conn.send({t:'ola',nome:meuNome});});
+  conn.on('open',()=>{conn.send({t:'ola',nome:meuNome,versao:VERSAO});});
   conn.on('data',d=>{
     if(d.t==='ola'){parNome=d.nome;
+      if(d.versao!==VERSAO){inicio('Vocês estão em versões diferentes do jogo. Abram os dois o link mais novo e criem uma sala nova.');return}
       if(souHost){perguntas=sortear();conn.send({t:'comecar',perguntas});comecar();}
     }
     if(d.t==='comecar'){perguntas=d.perguntas;comecar();}
@@ -112,12 +114,12 @@ function ligar(){
   });
   conn.on('close',()=>inicio('A conexão caiu. Criem uma nova sala para jogar de novo.'));
 }
-function sortear(){const idx=PERGUNTAS.map((_,i)=>i).sort(()=>Math.random()-.5).slice(0,10);return idx}
+function sortear(){return [...PERGUNTAS].sort(()=>Math.random()-.5).slice(0,10)}
 function comecar(){placar=[0,0];rodada=0;historico=[];rodadaAtual();}
 function placarHtml(){return `<div class="score"><div>${esc(meuNome)}<b>${placar[0]}</b></div><div>${esc(parNome)}<b>${placar[1]}</b></div></div>`}
 function rodadaAtual(){
   minhaResp=null;minhaAposta=null;respPar=null;
-  const item=PERGUNTAS[perguntas[rodada]];
+  const item=perguntas[rodada];
   if(item.quem){fase='quem';
     tela(`<h1>Quiz de Casal</h1><p class="sub">Rodada ${rodada+1} de 10</p>${placarHtml()}
     <div class="card" style="margin-top:16px"><span class="tag">Quem dos dois?</span><div class="q">${esc(item.quem)}</div>
@@ -138,7 +140,7 @@ function votarQuem(v){
   talvezRevelar();
 }
 function responderEu(i){
-  minhaResp=i;const item=PERGUNTAS[perguntas[rodada]];const q=item.q,ops=item.ops;fase='aposta';
+  minhaResp=i;const item=perguntas[rodada];const q=item.q,ops=item.ops;fase='aposta';
   tela(`<h1>Quiz de Casal</h1><p class="sub">Rodada ${rodada+1} de 10</p>${placarHtml()}
   <div class="card" style="margin-top:16px"><div class="q">${esc(q)}</div><p class="muted"><b>Passo 2 de 2 — seu palpite.</b> O que você acha que <b>${esc(parNome)}</b> escolheu como resposta dele(a)?</p>
   ${ops.map((o,j)=>`<button class="opt" onclick="apostar(${j})">${esc(o)}</button>`).join('')}</div>`);
@@ -153,7 +155,7 @@ function apostar(j){
 function talvezRevelar(){
   if(fase!=='espera'||!respPar||respPar.rodada!==rodada)return;
   fase='revela';
-  const item=PERGUNTAS[perguntas[rodada]];
+  const item=perguntas[rodada];
   if(item.quem){
     const meuVoto=minhaResp===0?meuNome:parNome;
     const votoPar=respPar.resp===0?parNome:meuNome;
