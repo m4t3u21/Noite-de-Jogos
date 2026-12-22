@@ -188,8 +188,7 @@
       <div class="acoes-inicio">
         <button class="acao-inicio compartilhar">${icone('compartilhar')}<span>Compartilhar no WhatsApp</span></button>
         ${conviteInstalacao ? `<button class="acao-inicio instalar">${icone('baixar')}<span>Adicionar à tela inicial</span></button>` : ''}
-      </div>
-      <p class="nota-offline">Depois da primeira abertura, funciona sem internet.</p>`);
+      </div>`);
     el.querySelectorAll('[data-jogo]').forEach(b => b.onclick = () => ir(b.dataset.jogo));
     el.querySelector('.compartilhar').onclick = compartilhar;
     const botaoInstalar = el.querySelector('.instalar');
