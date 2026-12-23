@@ -433,3 +433,22 @@ button:active:not(:disabled) { transform: scale(.92); }
     13px 13px 0 rgba(0,0,0,.6),
     0 0 38px rgba(255,214,10,.55);
 }
+
+/* Splash mais realista: neve caindo, sem fileiras de emoji */
+#splash.natal::before, #splash.natal::after { content: none; }
+#splash .decor .neve {
+  position: absolute; top: -4%; border-radius: 50%; background: #fff;
+  box-shadow: 0 0 6px rgba(255,255,255,.8);
+  animation: neve-cai linear infinite;
+}
+@keyframes neve-cai {
+  0% { transform: translate(0, -5vh); }
+  100% { transform: translate(4vw, 110vh); }
+}
+#splash.natal {
+  background:
+    radial-gradient(ellipse at 50% 118%, #2e9e57 0%, #14532d 42%, #0a3520 72%, #04170d 100%);
+  box-shadow: inset 0 0 180px rgba(0,0,0,.65);
+}
+#splash .decor span { filter: drop-shadow(0 4px 8px rgba(0,0,0,.45)); }
+@media (prefers-reduced-motion: reduce) { #splash .decor .neve { animation: none; } }
