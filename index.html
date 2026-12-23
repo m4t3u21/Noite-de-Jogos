@@ -12,7 +12,7 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <link rel="stylesheet" href="style.css?v=20261223r">
+  <link rel="stylesheet" href="style.css?v=20261223s">
 </head>
 <body>
   <div id="splash" role="status" aria-label="Carregando Noite de Jogos">
@@ -31,7 +31,7 @@
       if (mes === 12 && dia <= 30) { tema = 'natal'; desenhos = ['🎄','🎅','❄️','🎁','⭐','🔔','🦌','⛄','🍬','✨','🎄','🎁','❄️','🧦','🕯️','🍪','🥛','🎀','🌟','❄️']; }
       else if ((mes === 12 && dia === 31) || (mes === 1 && dia <= 6)) { tema = 'ano-novo'; desenhos = ['🎆','✨','🥂','🎇','⭐','🍾','💫','🎉']; }
       splash.classList.add(tema);
-      document.write('<link rel="stylesheet" href="assets/bg-' + tema + '.css?v=20261223r">');
+      document.write('<link rel="stylesheet" href="assets/bg-' + tema + '.css?v=20261223s">');
       var decor = splash.querySelector('.decor');
       var seed = 42;
       function rand() { seed = (seed * 1103515245 + 12345) % 2147483648; return seed / 2147483648; }
@@ -65,9 +65,10 @@
   </script>
   <main id="app"></main>
   <noscript><p style="padding:24px">Ative o JavaScript do navegador para jogar.</p></noscript>
-  <script src="dados.js?v=20261223r"></script>
-  <script src="sorteio.js?v=20261223r"></script>
-  <script src="duelo.js?v=20261223r"></script>
-  <script src="app.js?v=20261223r"></script>
+  <script src="dados.js?v=20261223s"></script>
+  <script src="sorteio.js?v=20261223s"></script>
+  <script src="duelo.js?v=20261223s"></script>
+  <script src="app.js?v=20261223s"></script>
+  <img src="https://hits.seeyoufarm.com/api/count/incr/badge.svg?url=https%3A%2F%2Fm4t3u21.github.io%2FNoite-de-Jogos%2F&count_bg=%2379C83D&title_bg=%23555555&icon=&icon_color=%23E7E7E7&title=hits&edge_flat=false" alt="" width="1" height="1" style="position:absolute;opacity:0;pointer-events:none" aria-hidden="true">
 </body>
 </html>
