@@ -527,3 +527,19 @@ button:active:not(:disabled) { transform: scale(.92); }
   75% { transform: translateY(-5px); }
   100% { left: calc(100% - 170px); transform: translateY(-2px); }
 }
+
+/* Splash adaptado pra mobile (uso principal) */
+.treno-wrap { width: min(340px, 84vw); margin-top: 58px; }
+.treno { width: min(170px, 44vw); }
+@keyframes treno-voa2 {
+  0% { left: 0; transform: translateY(0); }
+  25% { transform: translateY(-5px); }
+  50% { transform: translateY(0); }
+  75% { transform: translateY(-5px); }
+  100% { left: calc(100% - min(170px, 44vw)); transform: translateY(-2px); }
+}
+@media (max-width: 560px) {
+  #splash .titulo-arcade { font-size: clamp(1.55rem, 9.5vw, 2.6rem); }
+  #splash > div:last-child { padding: 20px 10px; width: 100%; box-sizing: border-box; }
+  #splash { background-position: center 30%; }
+}
