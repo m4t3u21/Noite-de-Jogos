@@ -543,3 +543,54 @@ button:active:not(:disabled) { transform: scale(.92); }
   #splash > div:last-child { padding: 20px 10px; width: 100%; box-sizing: border-box; }
   #splash { background-position: center 30%; }
 }
+
+/* Fundo do jogo: neve, pisca-pisca e estrelas (sem emoji) */
+.decoracao { position: fixed; inset: 0; overflow: hidden; pointer-events: none; z-index: 0; }
+.decoracao span { display: none; }
+body[data-tema="natal"] {
+  background:
+    radial-gradient(ellipse at 50% -10%, rgba(46,158,87,.35), transparent 55%),
+    radial-gradient(ellipse at 85% 110%, rgba(193,18,31,.18), transparent 50%),
+    linear-gradient(180deg, #0a2e1c, #062015 55%, #04170d);
+  min-height: 100dvh;
+}
+body[data-tema="ano-novo"] {
+  background:
+    radial-gradient(ellipse at 50% -10%, rgba(255,214,10,.22), transparent 55%),
+    linear-gradient(180deg, #1a1408, #0d0900 60%, #070500);
+  min-height: 100dvh;
+}
+body[data-tema="noite"] {
+  background:
+    radial-gradient(ellipse at 50% -10%, rgba(59,91,255,.28), transparent 55%),
+    linear-gradient(180deg, #141b3d, #0b1026 60%, #070818);
+  min-height: 100dvh;
+}
+.decoracao .floco {
+  position: absolute; top: -4%; border-radius: 50%; background: #fff;
+  box-shadow: 0 0 6px rgba(255,255,255,.75);
+  animation: neve-cai linear infinite;
+}
+.decoracao .estrela-fundo {
+  position: absolute; border-radius: 50%; background: #fff;
+  box-shadow: 0 0 5px rgba(255,255,255,.8);
+  animation: pisca 2.4s ease-in-out infinite alternate;
+}
+.pisca-pisca {
+  position: absolute; top: 0; left: 0; right: 0; height: 26px;
+  display: flex; justify-content: space-around; align-items: flex-start;
+}
+.pisca-pisca::before {
+  content: ""; position: absolute; top: 0; left: 0; right: 0; height: 14px;
+  border-bottom: 2px solid rgba(20,83,45,.9);
+  border-radius: 0 0 50% 50% / 0 0 100% 100%;
+}
+.pisca-pisca i {
+  width: 9px; height: 13px; border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+  margin-top: 10px; box-shadow: 0 0 12px 3px currentColor;
+  animation: pisca .9s ease-in-out infinite alternate;
+}
+.tela { position: relative; z-index: 1; }
+@media (prefers-reduced-motion: reduce) {
+  .decoracao .floco, .decoracao .estrela-fundo, .pisca-pisca i { animation: none; }
+}

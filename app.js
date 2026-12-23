@@ -34,15 +34,46 @@
   document.body.dataset.tema = TEMA;
   const metaTema = document.querySelector('meta[name="theme-color"]');
   if (metaTema) metaTema.content = { noite: '#12142b', natal: '#0d2b1f', 'ano-novo': '#14100a' }[TEMA];
-  const EMOJIS_TEMA = {
-    noite: ['🌙', '⭐', '✨', '🌙', '⭐', '✨'],
-    natal: ['🎄', '❄️', '🎅', '⭐', '🎁', '❄️'],
-    'ano-novo': ['🎆', '✨', '🥂', '🎇', '⭐', '🍾']
-  }[TEMA];
   const decoracao = document.createElement('div');
   decoracao.className = 'decoracao';
   decoracao.setAttribute('aria-hidden', 'true');
-  decoracao.innerHTML = EMOJIS_TEMA.map(e => `<span>${e}</span>`).join('');
+  let seed = 7;
+  const rand = () => { seed = (seed * 1103515245 + 12345) % 2147483648; return seed / 2147483648; };
+  if (TEMA === 'natal') {
+    for (let i = 0; i < 90; i++) {
+      const floco = document.createElement('i');
+      floco.className = 'floco';
+      const tam = 3 + rand() * 6;
+      floco.style.width = floco.style.height = tam + 'px';
+      floco.style.left = (rand() * 100) + '%';
+      floco.style.animationDuration = (6 + rand() * 8) + 's';
+      floco.style.animationDelay = (-rand() * 12) + 's';
+      floco.style.opacity = 0.3 + rand() * 0.65;
+      decoracao.appendChild(floco);
+    }
+    const luzes = document.createElement('div');
+    luzes.className = 'pisca-pisca';
+    const cores = ['#ff5a5a', '#ffd60a', '#3ddc84', '#4cc9f0', '#ff8fab'];
+    for (let i = 0; i < 28; i++) {
+      const luz = document.createElement('i');
+      luz.style.background = cores[i % cores.length];
+      luz.style.color = cores[i % cores.length];
+      luz.style.animationDelay = (rand() * 1.4) + 's';
+      luzes.appendChild(luz);
+    }
+    decoracao.appendChild(luzes);
+  } else {
+    for (let i = 0; i < 70; i++) {
+      const estrela = document.createElement('i');
+      estrela.className = 'estrela-fundo';
+      const tam = 2 + rand() * 3;
+      estrela.style.width = estrela.style.height = tam + 'px';
+      estrela.style.left = (rand() * 100) + '%';
+      estrela.style.top = (rand() * 100) + '%';
+      estrela.style.animationDelay = (rand() * 3) + 's';
+      decoracao.appendChild(estrela);
+    }
+  }
   document.body.prepend(decoracao);
 
   function sortear(chave, opcoes) {
@@ -175,7 +206,7 @@
     const el = tela('inicio', `
       <header class="marca"><h1>Noite de Jogos</h1><p>${{
         noite: 'Chama a galera e escolhe um jogo.',
-        natal: '🎄 Edição de Natal: chama a galera e escolhe um jogo.',
+        natal: 'Edição de Natal: chama a galera e escolhe um jogo.',
         'ano-novo': '🎆 Edição de Ano Novo: chama a galera e escolhe um jogo.'
       }[TEMA]}</p></header>
       <div class="jogos">
