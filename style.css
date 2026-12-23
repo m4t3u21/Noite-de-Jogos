@@ -383,3 +383,24 @@ button:active:not(:disabled) { transform: scale(.92); }
   #splash .decor span, #splash .titulo-arcade, #splash .sub-arcade { animation: none; }
   #splash .barra i { animation-duration: .2s; }
 }
+
+/* Natal bem mais natalino */
+#splash.natal {
+  background:
+    radial-gradient(ellipse at 50% 115%, #1d7a43 0%, #0e4d27 45%, #062b16 75%, #03170b 100%);
+}
+#splash.natal::before {
+  content: "🔴🟡🟢🔵🟣🔴🟡🟢🔵🟣🔴🟡🟢🔵🟣🔴🟡🟢🔵🟣";
+  position: absolute; top: 6px; left: 0; right: 0; font-size: 1.05rem;
+  letter-spacing: .35em; white-space: nowrap; overflow: hidden;
+  animation: pisca .55s ease-in-out infinite alternate;
+}
+#splash.natal::after {
+  content: "🎄🎁⛄🎁🎄";
+  position: absolute; bottom: 10px; left: 0; right: 0; font-size: 2.6rem;
+  letter-spacing: .6em; white-space: nowrap; overflow: hidden;
+}
+#splash.natal .decor { font-size: 2rem; }
+#splash.natal .barra i { background: repeating-linear-gradient(90deg,#c1121f 0 14px,#fff 14px 28px); }
+#splash.natal .sub-arcade { color: #ffd60a; }
+#splash .barra i { animation-duration: 2.3s; }
