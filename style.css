@@ -257,3 +257,58 @@ body[data-tema="ano-novo"] {
   animation: cair linear forwards;
 }
 @keyframes cair { to { transform: translateY(110vh) rotate(720deg); opacity: .9; } }
+
+/* Modo Duelo (Quem é mais pica? com fotos) */
+.duelo-chamada {
+  display: flex; align-items: center; gap: 14px; width: 100%;
+  min-height: 104px; padding: 18px; margin-bottom: 8px; text-align: left;
+  border-radius: 20px; color: #fff;
+  background: linear-gradient(135deg, var(--cor), color-mix(in srgb, var(--cor) 55%, #000));
+  box-shadow: 0 10px 24px rgba(0,0,0,.32), inset 0 1px 0 rgba(255,255,255,.25);
+  animation: subir .45s ease-out both;
+  transition: transform .12s ease;
+}
+.duelo-chamada:active { transform: scale(.97); }
+.duelo-chamada .categoria-icone { background: rgba(255,255,255,.22); }
+.duelo-chamada .categoria-icone svg { color: #fff; }
+.duelo-chamada-texto { flex: 1; }
+.duelo-chamada-texto strong { display: block; font-size: 1.25rem; line-height: 1.2; }
+.duelo-chamada-texto small { display: block; margin-top: 5px; font-size: .95rem; opacity: .94; }
+.duelo-ou { color: var(--suave); font-weight: 700; margin: 14px 2px 12px; }
+
+.duelo-arena {
+  position: relative; flex: 1; width: 100%; max-width: 720px;
+  display: grid; grid-template-columns: 1fr 1fr; gap: 14px; align-content: center;
+}
+.duelo-card {
+  display: flex; flex-direction: column; overflow: hidden; text-align: center;
+  background: #fff; color: #1d2033; border-radius: 22px; padding: 0 0 14px;
+  box-shadow: 0 14px 30px rgba(0,0,0,.3);
+  animation: subir .4s ease-out both;
+  transition: transform .18s ease, opacity .18s ease, box-shadow .18s ease;
+}
+.duelo-card:nth-of-type(2) { animation-delay: .07s; }
+.duelo-card:active:not(:disabled) { transform: scale(.97); }
+.duelo-foto { display: block; aspect-ratio: 4 / 5; background: var(--cartao); overflow: hidden; }
+.duelo-foto img { width: 100%; height: 100%; object-fit: cover; object-position: top center; display: block; }
+.duelo-nome {
+  display: block; padding: 12px 8px 0;
+  font-size: clamp(1.15rem, 5.2vw, 1.6rem); font-weight: 900; line-height: 1.15; text-wrap: balance;
+}
+.duelo-sequencia {
+  display: inline-block; margin: 8px auto 0; padding: 3px 12px; border-radius: 999px;
+  background: var(--amarelo); color: #1d2033; font-size: .85rem; font-weight: 800;
+}
+.duelo-vs {
+  position: absolute; left: 50%; top: 38%; transform: translate(-50%, -50%);
+  display: grid; place-items: center; width: 62px; height: 62px; border-radius: 50%;
+  background: var(--amarelo); color: #1d2033; font-weight: 900; font-size: 1.25rem;
+  box-shadow: 0 0 0 5px rgba(255,255,255,.35), 0 10px 22px rgba(0,0,0,.35);
+  z-index: 2; pointer-events: none;
+}
+.duelo-card.vencedor { transform: scale(1.04); box-shadow: 0 0 0 5px var(--amarelo), 0 18px 36px rgba(0,0,0,.4); opacity: 1; }
+.duelo-card.perdedor { transform: scale(.94); opacity: .45; filter: grayscale(.7); }
+@media (max-width: 380px) {
+  .duelo-arena { gap: 10px; }
+  .duelo-vs { width: 50px; height: 50px; font-size: 1.05rem; }
+}

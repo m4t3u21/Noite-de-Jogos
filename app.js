@@ -168,7 +168,7 @@
   function telaInicio() {
     const jogos = [
       ['quem', 'Quem sou eu?', 'Os amigos dão dicas e você descobre.', 'interrogacao'],
-      ['pica', 'Quem é mais pica?', 'Escolha uma categoria e sorteie uma letra.', 'letras'],
+      ['pica', 'Quem é mais pica?', 'Duelo com fotos ou sorteie uma letra.', 'letras'],
       ['mimica', 'Mímica', 'Sem falar nada: só gestos.', 'mascara'],
       ['impostor', 'Quem é o impostor?', 'Um não sabe a palavra. Descubram quem.', 'olho']
     ];
@@ -430,18 +430,130 @@
   let ultimaLetra = null;
   let categoriaPica = CATEGORIAS_PICA[0];
 
+  const temDuelo = () => typeof DUELO !== 'undefined' && DUELO.categorias.length > 0;
+  const online = () => navigator.onLine !== false;
+
   function telaCategoriasPica() {
+    const duelo = temDuelo() && online();
     const el = tela('categorias pica', `
-      ${topo('Quem é mais pica?', 'Escolha uma categoria. Depois da letra, cada um fala um nome e vocês decidem juntos qual é o mais pica.')}
+      ${topo('Quem é mais pica?', duelo
+        ? 'Com internet, jogue o Duelo com fotos. Ou escolha uma categoria e jogue só com a letra.'
+        : 'Sem internet: escolha uma categoria. Depois da letra, cada um fala um nome e vocês decidem juntos qual é o mais pica.')}
+      ${duelo ? DUELO.categorias.map(c => `
+        <button class="duelo-chamada" data-duelo="${c.id}">
+          <span class="categoria-icone">${icone(c.icone)}</span>
+          <span class="duelo-chamada-texto"><strong>⚔️ Modo Duelo — ${c.nome}</strong>
+          <small>Dois nomes com foto, um contra o outro. Toquem no mais pica; o vencedor fica e enfrenta outro.</small></span>
+          <span class="jogo-seta" aria-hidden="true">›</span>
+        </button>`).join('') + '<p class="duelo-ou">Ou jogue só com a letra:</p>' : ''}
       <div class="grade">
         ${CATEGORIAS_PICA.map(([id, nome, ic]) => `
           <button class="categoria" data-pica="${id}"><span class="categoria-icone">${icone(ic)}</span><span>${nome}</span></button>`).join('')}
       </div>`);
     el.querySelector('[data-voltar]').onclick = () => voltar('inicio');
+    el.querySelectorAll('[data-duelo]').forEach(b => b.onclick = () => iniciarDuelo(b.dataset.duelo));
     el.querySelectorAll('[data-pica]').forEach(b => b.onclick = () => {
       categoriaPica = CATEGORIAS_PICA.find(c => c[0] === b.dataset.pica);
       ultimaLetra = null;
+      avisoLetra = null;
       ir('picaLetra');
+    });
+  }
+
+  /* ---------- Modo Duelo: foto buscada na internet, nada salvo no aparelho ---------- */
+  let duelo = null;
+  let avisoLetra = null;
+
+  function iniciarDuelo(categoriaId) {
+    const categoria = DUELO.categorias.find(c => c.id === categoriaId) || DUELO.categorias[0];
+    duelo = { categoria, campeao: null, desafiante: null, sequencia: 0, usados: new Set(), travado: false };
+    duelo.campeao = sortearItemDuelo();
+    duelo.desafiante = sortearItemDuelo();
+    ir('picaDuelo');
+  }
+
+  function sortearItemDuelo() {
+    const itens = duelo.categoria.itens;
+    let livres = itens.filter(i => !duelo.usados.has(i.nome)
+      && i !== duelo.campeao && i !== duelo.desafiante);
+    if (livres.length === 0) {
+      duelo.usados.clear();
+      livres = itens.filter(i => i !== duelo.campeao && i !== duelo.desafiante);
+    }
+    const item = livres[Sorteio.inteiro(livres.length)];
+    duelo.usados.add(item.nome);
+    return item;
+  }
+
+  // Sem internet ou foto que não carrega: cai para o modo letra, sem travar.
+  function cairParaLetra() {
+    categoriaPica = CATEGORIAS_PICA.find(c => c[0] === duelo.categoria.id) || CATEGORIAS_PICA[0];
+    ultimaLetra = null;
+    avisoLetra = 'As fotos não carregaram (sem internet?). Bora no modo letra: sorteie e debatam falando os nomes.';
+    duelo = null;
+    ir('picaLetra', {}, true);
+  }
+
+  function telaDuelo() {
+    if (!duelo) { atual = { tela: 'pica', nivel: 0 }; guardar('replaceState', atual); mostrar(); return; }
+    if (!online()) { cairParaLetra(); return; }
+    const { categoria, campeao, desafiante, sequencia } = duelo;
+    const card = (item, lado) => `
+      <button class="duelo-card" data-lado="${lado}" aria-label="Votar em ${item.nome}">
+        <span class="duelo-foto"><img src="${item.foto}" alt="Foto de ${item.nome}" referrerpolicy="no-referrer"></span>
+        <span class="duelo-nome">${item.nome}</span>
+        ${lado === 'campeao' && sequencia > 0 ? `<span class="duelo-sequencia">🔥 ${sequencia} ${sequencia === 1 ? 'vitória seguida' : 'vitórias seguidas'}</span>` : ''}
+      </button>`;
+    const el = tela('palco pica duelo', `
+      <button class="redondo fechar" aria-label="Voltar às categorias">${icone('fechar')}</button>
+      <p class="etiqueta">⚔️ Modo Duelo · ${categoria.nome}</p>
+      <h1 class="pergunta">Quem é mais pica?</h1>
+      <div class="duelo-arena">
+        ${card(campeao, 'campeao')}
+        <span class="duelo-vs" aria-hidden="true">VS</span>
+        ${card(desafiante, 'desafiante')}
+      </div>
+      <p class="instrucao instrucao-duelo">Debatam e toquem no vencedor. Ele fica e enfrenta outro.</p>
+      <button class="principal trocar-duelo">TROCAR OS DOIS</button>
+      <button class="trocar-categoria jogar-letra">Jogar só com a letra</button>`);
+    el.querySelector('.fechar').onclick = () => voltar('pica');
+    el.querySelector('.jogar-letra').onclick = () => {
+      categoriaPica = CATEGORIAS_PICA.find(c => c[0] === categoria.id) || CATEGORIAS_PICA[0];
+      ultimaLetra = null;
+      avisoLetra = null;
+      duelo = null;
+      ir('picaLetra', {}, true);
+    };
+    el.querySelector('.trocar-duelo').onclick = () => {
+      if (duelo.travado) return;
+      if (!online()) { cairParaLetra(); return; }
+      duelo.campeao = sortearItemDuelo();
+      duelo.desafiante = sortearItemDuelo();
+      duelo.sequencia = 0;
+      mostrar();
+    };
+    el.querySelectorAll('.duelo-card img').forEach(img => {
+      img.onerror = () => { if (duelo && el.isConnected) cairParaLetra(); };
+    });
+    el.querySelectorAll('.duelo-card').forEach(b => b.onclick = () => {
+      if (duelo.travado) return;
+      duelo.travado = true;
+      const vencedor = b.dataset.lado === 'campeao' ? campeao : desafiante;
+      el.querySelectorAll('.duelo-card').forEach(c => {
+        c.classList.add(c === b ? 'vencedor' : 'perdedor');
+        c.disabled = true;
+      });
+      el.querySelector('.instrucao-duelo').textContent = `${vencedor.nome} venceu! 👑`;
+      if (navigator.vibrate) navigator.vibrate(80);
+      esperar(() => {
+        if (!duelo) return;
+        if (!online()) { cairParaLetra(); return; }
+        duelo.sequencia = vencedor === campeao ? sequencia + 1 : 1;
+        duelo.campeao = vencedor;
+        duelo.desafiante = sortearItemDuelo();
+        duelo.travado = false;
+        mostrar();
+      }, 750);
     });
   }
 
@@ -452,7 +564,7 @@
       <p class="etiqueta">${nomeCategoria}</p>
       <h1 class="pergunta">Quem é mais pica?</h1>
       <div class="centro"><div class="letra parada" aria-hidden="true">?</div></div>
-      <p class="instrucao instrucao-pica">Sorteie a letra para começar a discussão.</p>
+      <p class="instrucao instrucao-pica">${avisoLetra || 'Sorteie a letra para começar a discussão.'}</p>
       <p class="so-leitor" role="status"></p>
       <button class="principal sortear">SORTEAR LETRA</button>
       <button class="trocar-categoria">Trocar categoria</button>`);
@@ -660,6 +772,7 @@
     sala: telaSala,
     pica: telaCategoriasPica,
     picaLetra: telaPica,
+    picaDuelo: telaDuelo,
     rodada: telaRodada,
     impostor: telaCategoriasImpostor,
     impostorNomes: telaNomesImpostor,
