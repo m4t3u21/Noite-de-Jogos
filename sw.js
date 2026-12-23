@@ -1,13 +1,13 @@
 /* Modo offline: guarda os arquivos do site na primeira abertura. */
-const CACHE = 'noite-de-jogos-20261223g';
+const CACHE = 'noite-de-jogos-20261223h';
 const ARQUIVOS = [
   './',
   'index.html',
-  'style.css?v=20261223g',
-  'dados.js?v=20261223g',
-  'sorteio.js?v=20261223g',
-  'duelo.js?v=20261223g',
-  'app.js?v=20261223g',
+  'style.css?v=20261223h',
+  'dados.js?v=20261223h',
+  'sorteio.js?v=20261223h',
+  'duelo.js?v=20261223h',
+  'app.js?v=20261223h',
   'manifest.webmanifest',
   'icon.svg'
 ];

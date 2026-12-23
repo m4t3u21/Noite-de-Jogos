@@ -404,3 +404,32 @@ button:active:not(:disabled) { transform: scale(.92); }
 #splash.natal .barra i { background: repeating-linear-gradient(90deg,#c1121f 0 14px,#fff 14px 28px); }
 #splash.natal .sub-arcade { color: #ffd60a; }
 #splash .barra i { animation-duration: 2.3s; }
+
+/* Título arcade mais grosso e com sombra caprichada */
+#splash .titulo-arcade {
+  font-size: clamp(2.9rem, 13.5vw, 5rem);
+  letter-spacing: .02em;
+  -webkit-text-stroke: 3px rgba(0,0,0,.35);
+  text-shadow:
+    3px 3px 0 #ffd60a,
+    6px 6px 0 #e63946,
+    9px 9px 0 #9d0208,
+    13px 13px 0 rgba(0,0,0,.55),
+    0 0 34px rgba(255,214,10,.35);
+}
+#splash.natal .titulo-arcade {
+  text-shadow:
+    3px 3px 0 #ffd60a,
+    6px 6px 0 #c1121f,
+    9px 9px 0 #780000,
+    13px 13px 0 rgba(0,0,0,.6),
+    0 0 38px rgba(255,214,10,.5);
+}
+#splash.ano-novo .titulo-arcade {
+  text-shadow:
+    3px 3px 0 #fff3b0,
+    6px 6px 0 #b8860b,
+    9px 9px 0 #7c5c00,
+    13px 13px 0 rgba(0,0,0,.6),
+    0 0 38px rgba(255,214,10,.55);
+}
