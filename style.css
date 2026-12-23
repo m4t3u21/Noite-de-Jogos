@@ -331,3 +331,19 @@ button:active:not(:disabled) { transform: scale(.94); filter: brightness(1.12); 
   button { transition: none; }
   button:hover .jogo-icone, button:hover .categoria-icone { animation: none; }
 }
+
+/* Um pouco mais expressivo + duelo */
+@media (hover: hover) {
+  button:hover:not(:disabled) { transform: translateY(-5px) scale(1.03); }
+  .duelo-card:hover:not(:disabled) { transform: translateY(-6px) scale(1.03) rotate(-.6deg); box-shadow: 0 22px 42px rgba(0,0,0,.45); }
+  .duelo-card:hover:not(:disabled) .duelo-foto img { transform: scale(1.07); }
+}
+.duelo-foto img { transition: transform .25s ease; }
+button:active:not(:disabled) { transform: scale(.92); }
+.duelo-card:active:not(:disabled) { transform: scale(.93) rotate(.5deg); }
+@keyframes balanco {
+  0% { transform: rotate(0); }
+  30% { transform: rotate(-10deg) scale(1.12); }
+  60% { transform: rotate(8deg) scale(1.12); }
+  100% { transform: rotate(0); }
+}
