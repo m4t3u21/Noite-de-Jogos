@@ -194,7 +194,7 @@
         ${conviteInstalacao ? `<button class="acao-inicio instalar">${icone('baixar')}<span>Adicionar à tela inicial</span></button>` : ''}
       </div>`);
     el.querySelectorAll('[data-jogo]').forEach(b => b.onclick = () => ir(b.dataset.jogo));
-    el.querySelector('#quiz-casal').onclick = () => { location.href = 'casal.html'; };
+    el.querySelector('#quiz-casal').onclick = () => { location.href = 'quiz.html'; };
     el.querySelector('.compartilhar').onclick = compartilhar;
     const botaoInstalar = el.querySelector('.instalar');
     if (botaoInstalar) botaoInstalar.onclick = instalar;

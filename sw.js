@@ -1,12 +1,12 @@
 /* Modo offline: guarda os arquivos do site na primeira abertura. */
-const CACHE = 'noite-de-jogos-20261222d';
+const CACHE = 'noite-de-jogos-20261222l';
 const ARQUIVOS = [
   './',
   'index.html',
-  'style.css?v=20261222d',
-  'dados.js?v=20261222d',
-  'sorteio.js?v=20261222d',
-  'app.js?v=20261222d',
+  'style.css?v=20261222l',
+  'dados.js?v=20261222l',
+  'sorteio.js?v=20261222l',
+  'app.js?v=20261222l',
   'manifest.webmanifest',
   'icon.svg'
 ];
@@ -25,6 +25,8 @@ self.addEventListener('activate', evento => {
 
 self.addEventListener('fetch', evento => {
   if (evento.request.method !== 'GET') return;
+  const ehHtml = evento.request.mode === 'navigate' || new URL(evento.request.url).pathname.endsWith('.html');
+  if (ehHtml) { evento.respondWith(fetch(evento.request).catch(() => caches.match(evento.request, { ignoreSearch: true }))); return; }
   evento.respondWith(
     caches.match(evento.request, { ignoreSearch: true }).then(guardado => {
       const rede = fetch(evento.request).then(resposta => {
