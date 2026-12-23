@@ -12,14 +12,45 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <link rel="stylesheet" href="style.css?v=20261223e">
+  <link rel="stylesheet" href="style.css?v=20261223f">
 </head>
 <body>
+  <div id="splash" role="status" aria-label="Carregando Noite de Jogos">
+    <div class="decor" aria-hidden="true"></div>
+    <div>
+      <div class="titulo-arcade">Noite<br>de Jogos</div>
+      <div class="sub-arcade">Carregando...</div>
+      <div class="barra"><i></i></div>
+    </div>
+  </div>
+  <script>
+    (function () {
+      var hoje = new Date(), mes = hoje.getMonth() + 1, dia = hoje.getDate();
+      var splash = document.getElementById('splash');
+      var tema = 'espacial', desenhos = ['⭐','🌙','🎲','🕹️','👾','✨','🎮','💫'];
+      if (mes === 12 && dia <= 30) { tema = 'natal'; desenhos = ['🎄','🎅','❄️','🎁','⭐','🔔','🦌','⛄','🍬','✨']; }
+      else if ((mes === 12 && dia === 31) || (mes === 1 && dia <= 6)) { tema = 'ano-novo'; desenhos = ['🎆','✨','🥂','🎇','⭐','🍾','💫','🎉']; }
+      splash.classList.add(tema);
+      var decor = splash.querySelector('.decor');
+      desenhos.concat(desenhos).forEach(function (d, i) {
+        var el = document.createElement('span');
+        el.textContent = d;
+        el.style.left = ((i * 37) % 92 + 2) + '%';
+        el.style.top = ((i * 53) % 88 + 3) + '%';
+        el.style.animationDelay = (i * 0.13) + 's';
+        decor.appendChild(el);
+      });
+      var saiu = false;
+      function sair() { if (!saiu) { saiu = true; splash.classList.add('saiu'); setTimeout(function () { splash.remove(); }, 500); } }
+      splash.addEventListener('click', sair);
+      setTimeout(sair, 1350);
+    })();
+  </script>
   <main id="app"></main>
   <noscript><p style="padding:24px">Ative o JavaScript do navegador para jogar.</p></noscript>
-  <script src="dados.js?v=20261223e"></script>
-  <script src="sorteio.js?v=20261223e"></script>
-  <script src="duelo.js?v=20261223e"></script>
-  <script src="app.js?v=20261223e"></script>
+  <script src="dados.js?v=20261223f"></script>
+  <script src="sorteio.js?v=20261223f"></script>
+  <script src="duelo.js?v=20261223f"></script>
+  <script src="app.js?v=20261223f"></script>
 </body>
 </html>
