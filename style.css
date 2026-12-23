@@ -452,3 +452,10 @@ button:active:not(:disabled) { transform: scale(.92); }
 }
 #splash .decor span { filter: drop-shadow(0 4px 8px rgba(0,0,0,.45)); }
 @media (prefers-reduced-motion: reduce) { #splash .decor .neve { animation: none; } }
+
+/* Splash profissional com imagem de fundo */
+#splash { background-size: cover; background-position: center; }
+#splash > div:last-child {
+  position: relative; z-index: 2; padding: 34px 30px; border-radius: 28px;
+  background: radial-gradient(ellipse at center, rgba(0,0,0,.55), rgba(0,0,0,0) 72%);
+}
