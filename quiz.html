@@ -3,32 +3,32 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#12142b">
+<meta name="theme-color" content="#4a1042">
 <title>Quiz de Casal — Quem conhece mais?</title>
 <style>
   *{box-sizing:border-box;margin:0;padding:0}
-  body{background:#12142b;color:#f4f5ff;font:17px/1.45 ui-rounded,"SF Pro Rounded",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100vh}
+  body{background:linear-gradient(160deg,#2b1035,#4a1042 55%,#701c4f);color:#ffffff;font:17px/1.45 ui-rounded,"SF Pro Rounded",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100vh}
   body::before{content:"🌙 ✨ ⭐";position:fixed;top:10px;right:16px;opacity:.5;font-size:15px;letter-spacing:8px}
   main{max-width:560px;margin:0 auto;padding:28px 18px 44px;animation:entrar .22s ease-out}
   @keyframes entrar{from{opacity:0;transform:translateY(8px)}}
   h1{font-size:clamp(2rem,9vw,2.8rem);line-height:1.05;letter-spacing:-.02em}
-  .sub{color:#b9bce0;margin:8px 0 22px;font-size:1.05rem}
-  .card{background:#1e2142;border:1px solid #363a63;border-radius:20px;padding:20px;margin-bottom:16px}
-  label{display:block;color:#b9bce0;font-size:15px;margin-bottom:6px}
-  input{width:100%;padding:14px;border-radius:14px;border:1px solid #363a63;background:#12142b;color:#f4f5ff;font:inherit;margin-bottom:14px}
-  button{width:100%;padding:16px;border:0;border-radius:16px;font:inherit;font-weight:700;cursor:pointer;background:#d94f30;color:#fff;margin-bottom:10px;transition:transform .12s}
-  button:active{transform:scale(.97)} button.sec{background:#1e2142;border:1px solid #363a63;color:#f4f5ff}
-  .code{font-size:42px;font-weight:800;letter-spacing:7px;text-align:center;padding:8px 0;color:#ffd250}
-  .opt{display:block;text-align:left;background:#262a52;font-weight:600;border:1px solid #363a63}
-  .score{display:flex;gap:12px}.score div{flex:1;text-align:center;background:#1e2142;border:1px solid #363a63;border-radius:16px;padding:12px;color:#b9bce0}
-  .score b{font-size:28px;display:block;color:#f4f5ff}
+  .sub{color:#f3c6dd;margin:8px 0 22px;font-size:1.05rem}
+  .card{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.22);border-radius:20px;padding:20px;margin-bottom:16px}
+  label{display:block;color:#f3c6dd;font-size:15px;margin-bottom:6px}
+  input{width:100%;padding:14px;border-radius:14px;border:1px solid rgba(255,255,255,.22);background:#2b1035;color:#ffffff;font:inherit;margin-bottom:14px}
+  button{width:100%;padding:16px;border:0;border-radius:16px;font:inherit;font-weight:700;cursor:pointer;background:#ff5d8f;color:#fff;margin-bottom:10px;transition:transform .12s}
+  button:active{transform:scale(.97)} button.sec{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.22);color:#ffffff}
+  .code{font-size:42px;font-weight:800;letter-spacing:7px;text-align:center;padding:8px 0;color:#ffd6e7}
+  .opt{display:block;text-align:left;background:rgba(255,255,255,.13);font-weight:600;border:1px solid rgba(255,255,255,.22)}
+  .score{display:flex;gap:12px}.score div{flex:1;text-align:center;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.22);border-radius:16px;padding:12px;color:#f3c6dd}
+  .score b{font-size:28px;display:block;color:#ffffff}
   .q{font-size:22px;font-weight:800;line-height:1.35;margin-bottom:14px}
-  .tag{display:inline-block;background:#6d28a8;color:#fff;font-size:13px;font-weight:700;border-radius:999px;padding:4px 12px;margin-bottom:12px}
-  .muted{color:#b9bce0;line-height:1.55}.center{text-align:center}
+  .tag{display:inline-block;background:#ff5d8f;color:#fff;font-size:13px;font-weight:700;border-radius:999px;padding:4px 12px;margin-bottom:12px}
+  .muted{color:#f3c6dd;line-height:1.55}.center{text-align:center}
   .ok{color:#7dffb2;font-weight:700}.bad{color:#ffb3a7;font-weight:700}
   table{width:100%;border-collapse:collapse;font-size:15px}
-  th,td{padding:10px 6px;border-bottom:1px solid #363a63;text-align:left;vertical-align:top}
-  th{color:#ffd250} td small{color:#b9bce0}
+  th,td{padding:10px 6px;border-bottom:1px solid rgba(255,255,255,.22);text-align:left;vertical-align:top}
+  th{color:#ffd6e7} td small{color:#f3c6dd}
 </style>
 </head>
 <body>
